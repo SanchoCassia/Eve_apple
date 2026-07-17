@@ -81,6 +81,24 @@
     text-align: center; padding: 3rem; color: #aaa;
     font-size: 0.9rem;
   }
+  .entry-group-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: #666;
+    padding: 1rem 0 0.3rem;
+    border-bottom: 1px solid #ece7e0;
+    margin-bottom: 0.5rem;
+  }
+  .entry-group-title:first-of-type {
+    padding-top: 0;
+  }
+  .entry-group-title .badge {
+    font-size: 0.7rem;
+    color: #bbb;
+    font-weight: 400;
+    margin-left: 0.3rem;
+  }
 
   /* ── Form ── */
   .form-card {
@@ -304,17 +322,37 @@ function renderList() {
     list.innerHTML = '<div class="entry-empty">空空如也 — 点「＋新增」添加第一条记录</div>';
     return;
   }
-  list.innerHTML = entries.map(e => {
-    const stars = e.rating ? '★'.repeat(e.rating) + '☆'.repeat(5 - e.rating) : '';
-    const isActive = editing === e.slug;
-    return `<div class="entry-item ${isActive ? 'active' : ''}" onclick="editEntry('${e.slug}')">
-      <div class="info">
-        <div class="title">${esc(e.title)}</div>
-        <div class="meta">${esc(e.author || '')}${e.author && e.date ? ' · ' : ''}${esc(e.date || '')}</div>
-      </div>
-      ${stars ? `<div class="stars">${stars}</div>` : ''}
-    </div>`;
-  }).join('');
+
+  // 书籍按状态分组
+  if (currentCat === 'books') {
+    const readBooks = entries.filter(e => (e.status || 'read') === 'read');
+    const wantBooks = entries.filter(e => (e.status || 'read') === 'want');
+    let html = '';
+    if (readBooks.length) {
+      html += '<div class="entry-group-title">📖 看过的书 <span class="badge">' + readBooks.length + '</span></div>';
+      html += readBooks.map(e => entryItemHtml(e)).join('');
+    }
+    if (wantBooks.length) {
+      html += '<div class="entry-group-title">📚 想看的书 <span class="badge">' + wantBooks.length + '</span></div>';
+      html += wantBooks.map(e => entryItemHtml(e)).join('');
+    }
+    list.innerHTML = html;
+    return;
+  }
+
+  list.innerHTML = entries.map(e => entryItemHtml(e)).join('');
+}
+
+function entryItemHtml(e) {
+  const stars = e.rating ? '★'.repeat(e.rating) + '☆'.repeat(5 - e.rating) : '';
+  const isActive = editing === e.slug;
+  return `<div class="entry-item ${isActive ? 'active' : ''}" onclick="editEntry('${e.slug}')">
+    <div class="info">
+      <div class="title">${esc(e.title)}</div>
+      <div class="meta">${esc(e.author || '')}${e.author && e.date ? ' · ' : ''}${esc(e.date || '')}</div>
+    </div>
+    ${stars ? `<div class="stars">${stars}</div>` : ''}
+  </div>`;
 }
 
 // ── Edit entry ──
