@@ -2,8 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>管理 · 小梅的记录</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>李三秋 · 记录</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2c2c2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="三秋">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { font-size: 15px; }
@@ -461,12 +468,20 @@ async function saveEntry() {
   });
 
   if (result.success) {
-    toast('✅ 已保存，正在更新网站…');
+    toast('✅ 已保存，正在同步…');
     editing = result.slug;
     originalSlug = result.slug;
-    // 自动构建网站
+    // 构建网站 + 推送到 GitHub
     const buildResult = await api('POST', '/api/build', {});
-    toast('✅ 已保存 · 刷新首页查看');
+    const push = (buildResult && buildResult.push) || '';
+    if (push.indexOf('✅') === 0) {
+      toast('✅ 已保存并同步');
+    } else if (push.indexOf('没有新变更') >= 0) {
+      toast('✅ 已保存');
+    } else {
+      // 推送失败：明确警告，内容可能丢失
+      toast('⚠️ 已保存，但同步失败！' + (push ? ' ' + push.replace('⚠ 推送失败:', '') : ''));
+    }
     await loadEntries();
     // 高亮当前
     document.querySelectorAll('.entry-item').forEach(el => {
@@ -518,7 +533,10 @@ function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2500);
+  // 警告类消息显示更久
+  const dur = /⚠|失败|错误/.test(msg) ? 8000 : 2500;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), dur);
 }
 
 // ── Esc ──
@@ -529,6 +547,13 @@ function esc(s) {
 
 // ── Init ──
 switchCat('books');
+
+// ── 注册 Service Worker（PWA 安装必需）──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
