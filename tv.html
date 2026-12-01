@@ -54,7 +54,12 @@
     max-width: 820px;
     margin: 0 auto;
     padding: 2rem 1.5rem 1rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
   }
+  .page-header .ph-left { min-width: 0; }
   .page-header h1 {
     font-size: 1.5rem;
     font-weight: 400;
@@ -304,7 +309,7 @@
     letter-spacing: 1px;
     margin: 0.75rem 0 0.3rem;
   }
-  .modal input, .modal textarea {
+  .modal input, .modal textarea, .modal select {
     width: 100%;
     font-family: inherit;
     font-size: 0.9rem;
@@ -317,6 +322,18 @@
     outline: none;
     transition: border-color 0.2s;
   }
+  .modal input[type="file"] {
+    padding: 0.4rem 0.5rem;
+    background: #fff;
+    font-size: 0.8rem;
+  }
+  .modal .add-preview {
+    margin-top: 0.5rem;
+    max-width: 190px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .modal .add-preview img { width: 100%; display: block; }
   .modal input:focus, .modal textarea:focus { border-color: #cfae97; }
   .modal textarea { resize: vertical; min-height: 78px; }
   .modal .modal-actions {
@@ -359,11 +376,15 @@
     gap: 10px;
   }
   .photo-item {
+    display: block;
     aspect-ratio: 1;
     border-radius: 4px;
     overflow: hidden;
     background: #f0ece6;
     position: relative;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
   }
   .photo-item img {
     width: 100%;
@@ -381,26 +402,32 @@
     left: 0;
     right: 0;
     padding: 0.4rem 0.6rem;
-    background: linear-gradient(transparent, rgba(0,0,0,0.4));
+    background: linear-gradient(transparent, rgba(0,0,0,0.45));
     color: #fff;
     font-size: 0.75rem;
     letter-spacing: 1px;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.25s;
   }
   .photo-item:hover .photo-label {
     opacity: 1;
   }
   .photo-empty {
-    border: 2px dashed #e8e3dc;
-    border-radius: 4px;
-    aspect-ratio: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ddd;
+    border: 2px dashed #e8e3dc;
+    border-radius: 4px;
+    aspect-ratio: 1;
+    color: #ccc;
     font-size: 0.8rem;
     letter-spacing: 1px;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .photo-empty:hover {
+    border-color: #d9c3b1;
+    color: #b85a3a;
   }
 
   /* ── Footer ── */
@@ -437,8 +464,11 @@
 </div>
 
 <div class="page-header">
-  <h1>📺 电视</h1>
-  <div class="count">0 条</div>
+  <div class="ph-left">
+    <h1>📺 电视</h1>
+    <div class="count">0 条</div>
+  </div>
+  <button class="add-btn" type="button" onclick="openAdd('tv')">＋ 新增</button>
 </div>
 
 <div class="container">
@@ -479,7 +509,10 @@
     });
   });
 
-  // ── 书页：新增弹窗 ──
+  // ── 新增弹窗（书 / 电影 / 电视 / 照片 通用）──
+  const CATEGORY = "tv";
+  const RATING_OPTS = [['0', '无'], ['1', '★☆☆☆☆'], ['2', '★★☆☆☆'],
+                       ['3', '★★★☆☆'], ['4', '★★★★☆'], ['5', '★★★★★']];
   const ADD_SCHEMA = {
     read: [
       { k: 'title',     label: '书名 *',            ph: '书名' },
@@ -492,21 +525,55 @@
       { k: 'title',     label: '书名 *',            ph: '书名' },
       { k: 'author',    label: '作者',              ph: '作者' },
       { k: 'recommend', label: '推荐原因',          ph: '为什么想读这本…', type: 'textarea' }
+    ],
+    films: [
+      { k: 'title',     label: '片名 *',            ph: '片名' },
+      { k: 'director',  label: '导演',              ph: '导演' },
+      { k: 'date',      label: '日期',              ph: '2026-12' },
+      { k: 'rating',    label: '评分',              type: 'select', options: RATING_OPTS },
+      { k: 'tags',      label: '标签（逗号分隔）',    ph: '动画, 奇幻' },
+      { k: 'body',      label: '短评',              ph: '看完想说的话…', type: 'textarea' }
+    ],
+    tv: [
+      { k: 'title',     label: '剧名 *',            ph: '剧名' },
+      { k: 'director',  label: '导演',              ph: '导演' },
+      { k: 'date',      label: '日期',              ph: '2026-12' },
+      { k: 'rating',    label: '评分',              type: 'select', options: RATING_OPTS },
+      { k: 'tags',      label: '标签（逗号分隔）',    ph: '悬疑, 国产' },
+      { k: 'body',      label: '短评',              ph: '看完想说的话…', type: 'textarea' }
+    ],
+    photos: [
+      { k: 'title',     label: '标题 *',            ph: '这张照片' },
+      { k: 'date',      label: '日期',              ph: '2026-12' },
+      { k: 'file',      label: '图片 *',            type: 'file' },
+      { k: 'body',      label: '描述',              ph: '拍的时候在想什么…', type: 'textarea' }
     ]
   };
-  const ADD_LABEL = { read: '新增 · 看过的书', want: '新增 · 想看的书' };
-  let addStatus = 'read';
+  const ADD_LABEL = {
+    read: '新增 · 看过的书', want: '新增 · 想看的书',
+    films: '新增 · 电影', tv: '新增 · 电视', photos: '新增 · 照片'
+  };
+  let addKind = 'read';
 
-  function openAdd(status) {
-    addStatus = status;
+  function openAdd(kind) {
+    addKind = kind;
     const box = document.getElementById('addFields');
-    box.innerHTML = ADD_SCHEMA[status].map(f => {
-      const input = f.type === 'textarea'
-        ? `<textarea id="add-${f.k}" placeholder="${f.ph}"></textarea>`
-        : `<input id="add-${f.k}" placeholder="${f.ph}">`;
-      return `<label for="add-${f.k}">${f.label}</label>${input}`;
+    box.innerHTML = ADD_SCHEMA[kind].map(f => {
+      let control;
+      if (f.type === 'textarea') {
+        control = `<textarea id="add-${f.k}" placeholder="${f.ph || ''}"></textarea>`;
+      } else if (f.type === 'select') {
+        control = `<select id="add-${f.k}">` + f.options.map(o =>
+          `<option value="${o[0]}">${o[1]}</option>`).join('') + '</select>';
+      } else if (f.type === 'file') {
+        control = `<input type="file" id="add-${f.k}" accept="image/*" onchange="previewAddPhoto(event)">` +
+                  `<div class="add-preview" id="add-preview" style="display:none"><img alt=""></div>`;
+      } else {
+        control = `<input id="add-${f.k}" placeholder="${f.ph || ''}">`;
+      }
+      return `<label for="add-${f.k}">${f.label}</label>${control}`;
     }).join('');
-    document.getElementById('addTitle').textContent = ADD_LABEL[status];
+    document.getElementById('addTitle').textContent = ADD_LABEL[kind];
     document.getElementById('addMsg').textContent = '';
     const btn = document.getElementById('addSaveBtn');
     btn.disabled = false;
@@ -515,41 +582,105 @@
     setTimeout(() => document.getElementById('add-title')?.focus(), 60);
   }
 
+  function previewAddPhoto(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    const box = document.getElementById('add-preview');
+    if (!file || !box) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      box.querySelector('img').src = e.target.result;
+      box.style.display = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.onerror = () => reject(new Error('读取图片失败'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadPhoto(file) {
+    const data = await fileToDataUrl(file);
+    const r = await fetch('api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: file.name, data })
+    });
+    const j = await r.json();
+    if (!j.success) throw new Error(j.error || '上传失败');
+    return j.url;
+  }
+
   function closeAdd() {
     document.getElementById('addMask').classList.remove('show');
   }
 
   async function submitAdd() {
     const val = k => (document.getElementById('add-' + k)?.value || '').trim();
-    const title = val('title');
     const msg = document.getElementById('addMsg');
-    if (!title) { msg.textContent = '书名不能为空'; return; }
-
-    const data = { title, status: addStatus };
-    ['author', 'date', 'body', 'recommend'].forEach(k => {
-      const v = val(k);
-      if (v) data[k] = v;
-    });
-    const ex = val('excerpts');
-    if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+    const kind = addKind;
+    const isBook = kind === 'read' || kind === 'want';
+    const cat = isBook ? 'books' : kind;
+    const title = val('title');
+    if (!title) { msg.textContent = '标题不能为空'; return; }
 
     const btn = document.getElementById('addSaveBtn');
     btn.disabled = true;
     btn.textContent = '保存中…';
     msg.textContent = '';
+
     try {
+      const data = { title };
+
+      if (isBook) {
+        data.status = kind;
+        ['author', 'date', 'body', 'recommend'].forEach(k => {
+          const v = val(k);
+          if (v) data[k] = v;
+        });
+        const ex = val('excerpts');
+        if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+      } else if (cat === 'films' || cat === 'tv') {
+        const director = val('director');
+        if (director) data.director = director;
+        const date = val('date');
+        if (date) data.date = date;
+        data.rating = parseInt(val('rating') || '0', 10) || 0;
+        const tags = val('tags');
+        if (tags) data.tags = tags.split(/[,，]/).map(s => s.trim()).filter(s => s);
+        const body = val('body');
+        if (body) data.body = body;
+      } else if (cat === 'photos') {
+        const date = val('date');
+        if (date) data.date = date;
+        const body = val('body');
+        if (body) data.body = body;
+        const fileEl = document.getElementById('add-file');
+        if (!fileEl || !fileEl.files.length) throw new Error('请选择图片');
+        msg.textContent = '上传图片…';
+        data.file = await uploadPhoto(fileEl.files[0]);
+      }
+
       const r = await fetch('api/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category: 'books', data })
+        body: JSON.stringify({ category: cat, data })
       });
       const j = await r.json();
       if (!j.success) throw new Error(j.error || '保存失败');
+
       msg.textContent = '正在同步…';
-      const b = await fetch('api/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      await b.json().catch(() => ({}));
+      await fetch('api/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      }).catch(() => {});
       msg.textContent = '✅ 已保存';
-      setTimeout(() => { location.href = 'books.html'; }, 400);
+      setTimeout(() => { location.href = cat + '.html'; }, 400);
     } catch (err) {
       btn.disabled = false;
       btn.textContent = '保存';

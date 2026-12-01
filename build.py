@@ -95,7 +95,7 @@ def collect_cards(category):
         tags = meta.get('tags', [])
         desc = esc(body)
 
-        t = '<div class="card">'
+        t = f'<a class="card has-detail" href="{category}/' + urllib.parse.quote(f.stem) + '.html">'
         t += f'<div class="card-title">{esc(title)}</div>'
         t += f'<div class="card-meta">{esc(author)}{" · " + str(date) if author and date else (str(date) if date else "")}</div>'
         if desc:
@@ -104,7 +104,7 @@ def collect_cards(category):
             t += stars_html(rating)
         if tags:
             t += '<div class="card-tags">' + ''.join(f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>'
-        t += '</div>'
+        t += '</a>'
         cards.append(t)
     return cards
 
@@ -244,6 +244,93 @@ def generate_book_detail_pages():
     return n
 
 
+def generate_item_detail_pages(category):
+    """为电影/电视的每条记录生成 <category>/<slug>.html 详情页（页内可编辑/删除）"""
+    cat_dir = CONTENT / category
+    out_dir = BASE / category
+    tmpl_path = TEMPLATES / 'item_detail.html'
+    if not cat_dir.exists() or not tmpl_path.exists():
+        return 0
+    tmpl = tmpl_path.read_text('utf-8')
+    out_dir.mkdir(exist_ok=True)
+    n = 0
+    for f in sorted(cat_dir.iterdir()):
+        if f.suffix.lower() not in ('.md', '.markdown'):
+            continue
+        meta, body = parse_frontmatter(f.read_text('utf-8'))
+        title = meta.get('title', f.stem)
+        director = meta.get('director', meta.get('author', ''))
+        date = meta.get('date', '')
+        rating = meta.get('rating', 0)
+        tags = meta.get('tags', [])
+
+        meta_bits = []
+        if director:
+            meta_bits.append(f'<span>{esc(director)}</span>')
+        if date:
+            meta_bits.append(f'<span>{esc(str(date))}</span>')
+        if rating:
+            meta_bits.append(stars_html(rating).replace('card-rating', 'stars'))
+
+        sections = []
+        if body.strip():
+            paras = [p.strip() for p in re.split(r'\n\s*\n', body.strip()) if p.strip()]
+            body_html = ''.join(f'<p>{esc(p).replace(chr(10), "<br>")}</p>' for p in paras)
+            sections.append(f'<section><div class="body">{body_html}</div></section>')
+        if tags:
+            sections.append('<div class="tags">' + ''.join(
+                f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>')
+        if not sections:
+            sections.append('<section><div class="empty-hint">还没有写内容。</div></section>')
+
+        html = tmpl.replace('__ITEM_TITLE__', esc(title))
+        html = html.replace('__ITEM_META__', ''.join(meta_bits))
+        html = html.replace('__ITEM_SECTIONS__', '\n'.join(sections))
+        html = html.replace('__ITEM_SLUG__', json.dumps(f.stem, ensure_ascii=False))
+        html = html.replace('__ITEM_CAT__', json.dumps(category))
+        html = html.replace('__ITEM_LABEL__', CATEGORIES[category]['title'])
+        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        n += 1
+    return n
+
+
+def generate_photo_detail_pages():
+    """为每张照片生成 photos/<slug>.html 详情页"""
+    cat_dir = CONTENT / 'photos'
+    out_dir = BASE / 'photos'
+    tmpl_path = TEMPLATES / 'photo_detail.html'
+    if not cat_dir.exists() or not tmpl_path.exists():
+        return 0
+    tmpl = tmpl_path.read_text('utf-8')
+    out_dir.mkdir(exist_ok=True)
+    n = 0
+    for f in sorted(cat_dir.iterdir()):
+        if f.suffix.lower() not in ('.md', '.markdown'):
+            continue
+        meta, body = parse_frontmatter(f.read_text('utf-8'))
+        title = meta.get('title', f.stem)
+        file = meta.get('file', '')
+        date = meta.get('date', '')
+
+        img = ''
+        if file:
+            src = file if re.match(r'^(https?:)?/', file) else '../' + file
+            img = f'<img src="{esc(src)}" alt="{esc(title)}">'
+
+        meta_bits = []
+        if date:
+            meta_bits.append(f'<span>{esc(str(date))}</span>')
+
+        html = tmpl.replace('__PHOTO_TITLE__', esc(title))
+        html = html.replace('__PHOTO_META__', ''.join(meta_bits))
+        html = html.replace('__PHOTO_IMG__', img or '<div class="no-img">还没有图片</div>')
+        html = html.replace('__PHOTO_DESC__', esc(body).replace('\n', '<br>') if body.strip() else '')
+        html = html.replace('__PHOTO_SLUG__', json.dumps(f.stem, ensure_ascii=False))
+        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        n += 1
+    return n
+
+
 def collect_photos():
     """扫描 content/photos/ → 照片网格 HTML"""
     cells = []
@@ -258,14 +345,15 @@ def collect_photos():
         file = meta.get('file', '')
 
         desc = truncate(body, 60) if body else ''
+        link = 'photos/' + urllib.parse.quote(f.stem) + '.html'
 
         if file and (BASE / file).exists():
-            cells.append(f'''<div class="photo-item">
+            cells.append(f'''<a class="photo-item" href="{link}">
               <img src="{esc(file)}" alt="{esc(title)}">
               <div class="photo-label">{esc(title)}</div>
-            </div>''')
+            </a>''')
         else:
-            cells.append(f'<div class="photo-empty">{esc(title)}</div>')
+            cells.append(f'<a class="photo-empty" href="{link}">{esc(title)}</a>')
     return cells
 
 
@@ -297,6 +385,10 @@ def generate_category_page(category_key, cards, prebuilt_html=None, prebuilt_cou
     html = html.replace('__HEADER_TITLE__', cat['title'])
     html = html.replace('__HEADER_COUNT__', count_text)
     html = html.replace('__CONTENT__', cards_html)
+    page_add = '' if category_key == 'books' else (
+        f'<button class="add-btn" type="button" onclick="openAdd(\'{category_key}\')">＋ 新增</button>'
+    )
+    html = html.replace('__PAGE_ADD__', page_add)
 
     output_path = BASE / cat['file']
     output_path.write_text(html, 'utf-8')
@@ -343,10 +435,14 @@ def build():
             items = collect_photos()
             file_name = generate_category_page(cat_key, items)
             count = len(items)
+            details = generate_photo_detail_pages()
+            print(f'   📄 照片详情页: {details} 个 → photos/')
         else:
             items = collect_cards(cat_key)
             file_name = generate_category_page(cat_key, items)
             count = len(items)
+            details = generate_item_detail_pages(cat_key)
+            print(f'   📄 {cat_key} 详情页: {details} 个 → {cat_key}/')
         total += count
         icon = CATEGORIES[cat_key]['icon']
         actual_count = count

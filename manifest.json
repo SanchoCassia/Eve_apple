@@ -2,7 +2,7 @@
   "name": "李三秋的记录",
   "short_name": "三秋",
   "description": "书、电影、电视、照片的记录",
-  "start_url": "/admin.html",
+  "start_url": "/books.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

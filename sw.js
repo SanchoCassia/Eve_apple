@@ -3,6 +3,7 @@
 */
 const CACHE = 'sancho-shell-v1';
 const SHELL = [
+  '/books.html',
   '/admin.html',
   '/manifest.json',
   '/icons/icon-192.png',

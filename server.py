@@ -172,12 +172,22 @@ def save_entry(category, slug, data):
 
 
 def delete_entry(category, slug):
-    """删除文章"""
+    """删除文章（照片会顺手删掉对应图片文件）"""
     f = CONTENT / category / f'{slug}.md'
-    if f.exists():
-        f.unlink()
-        return True
-    return False
+    if not f.exists():
+        return False
+    if category == 'photos':
+        try:
+            meta, _ = parse_frontmatter(f.read_text('utf-8'))
+            fp = str(meta.get('file', '') or '')
+            if fp.startswith('uploads/'):
+                img = BASE / fp
+                if img.is_file():
+                    img.unlink()
+        except Exception:
+            pass
+    f.unlink()
+    return True
 
 
 def run_build():
