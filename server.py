@@ -41,6 +41,7 @@ def list_entries(category):
                 'author': meta.get('author', meta.get('director', '')),
                 'rating': meta.get('rating', 0),
                 'status': meta.get('status', ''),
+                'recommend': meta.get('recommend', ''),
                 'excerpts': meta.get('excerpts', []),
                 'tags': meta.get('tags', []),
                 'type': meta.get('type', ''),
@@ -64,6 +65,7 @@ def get_entry(category, slug):
         'director': meta.get('director', ''),
         'rating': meta.get('rating', 0),
         'status': meta.get('status', 'read'),
+        'recommend': meta.get('recommend', ''),
         'excerpts': meta.get('excerpts', []),
         'tags': meta.get('tags', []),
         'type': meta.get('type', ''),
@@ -119,11 +121,22 @@ def parse_frontmatter(text):
     return meta, body
 
 
+def _scalar(v):
+    """把值写成 YAML 安全的一行标量（必要时加引号，换行折成空格）"""
+    s = str(v).replace('\r', '').replace('\n', ' ').strip()
+    if not s:
+        return ''
+    need_quote = any(c in s for c in ':#"\'') or s[0] in '-*&!%@`[]{}>' or s != s.strip()
+    if need_quote:
+        return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    return s
+
+
 def build_frontmatter(data):
     """从 data dict 生成 frontmatter + body"""
     lines = ['---']
-    for key in ['title', 'author', 'director', 'date', 'status', 'type', 'file']:
-        val = data.get(key, '')
+    for key in ['title', 'author', 'director', 'date', 'status', 'type', 'file', 'recommend']:
+        val = _scalar(data.get(key, ''))
         if val:
             lines.append(f'{key}: {val}')
     rating = data.get('rating', 0)

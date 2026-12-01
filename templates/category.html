@@ -184,6 +184,10 @@
 
   /* ── Section subtitle (for grouped categories) ── */
   .section-subtitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     font-size: 0.95rem;
     font-weight: 400;
     letter-spacing: 4px;
@@ -195,14 +199,168 @@
   .section-subtitle:first-of-type {
     margin-top: 0;
   }
+  .section-subtitle .sub-left {
+    display: flex;
+    align-items: baseline;
+  }
   .section-subtitle .badge {
     font-size: 0.7rem;
     color: #ccc;
     letter-spacing: 1px;
     margin-left: 0.5rem;
   }
+  .add-btn {
+    font-family: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: #b85a3a;
+    background: #fff;
+    border: 1px solid #eadfd3;
+    border-radius: 14px;
+    padding: 0.22rem 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .add-btn:hover {
+    background: #f7f0e9;
+    border-color: #d9c3b1;
+  }
+  .empty-hint {
+    font-size: 0.82rem;
+    color: #c9c3ba;
+    letter-spacing: 1px;
+    padding: 0.6rem 0 0.2rem;
+  }
   .card-grid + .section-subtitle {
     margin-top: 2rem;
+  }
+
+  /* ── Card title row: 书名 + 详情 ── */
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .card .card-detail {
+    flex: none;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: #b85a3a;
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .card .card-detail:hover { opacity: 1; }
+  .card.has-detail .card-desc {
+    cursor: default;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card.has-detail .card-desc::after { content: none; }
+  .card .card-recommend {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #8d8579;
+    line-height: 1.6;
+    background: #faf7f3;
+    border-radius: 4px;
+    padding: 0.45rem 0.6rem;
+  }
+  .card .card-recommend .rec-label {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: #b85a3a;
+    margin-right: 0.4rem;
+    opacity: 0.8;
+  }
+
+  /* ── 新增弹窗 ── */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 26, 22, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 200;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 430px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 1.4rem 1.4rem 1.2rem;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  }
+  .modal h3 {
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: #1a1a1a;
+    margin-bottom: 1rem;
+  }
+  .modal label {
+    display: block;
+    font-size: 0.75rem;
+    color: #999;
+    letter-spacing: 1px;
+    margin: 0.75rem 0 0.3rem;
+  }
+  .modal input, .modal textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #2c2c2c;
+    background: #fcfaf8;
+    border: 1px solid #e8e1d8;
+    border-radius: 5px;
+    padding: 0.55rem 0.7rem;
+    line-height: 1.6;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus, .modal textarea:focus { border-color: #cfae97; }
+  .modal textarea { resize: vertical; min-height: 78px; }
+  .modal .modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+  .modal .modal-actions .spacer { flex: 1; }
+  .modal button {
+    font-family: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    border-radius: 5px;
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .modal .btn-ghost {
+    background: #fff;
+    border-color: #e5ddd3;
+    color: #999;
+  }
+  .modal .btn-main {
+    background: #b85a3a;
+    color: #fff;
+  }
+  .modal .btn-main:disabled { opacity: 0.6; cursor: default; }
+  .modal .modal-msg {
+    font-size: 0.75rem;
+    color: #b85a3a;
+    letter-spacing: 1px;
+    min-height: 1rem;
   }
 
   /* ── Photo grid ── */
@@ -270,6 +428,10 @@
     .card-grid { grid-template-columns: 1fr; }
     .photo-grid { grid-template-columns: repeat(2, 1fr); }
     .page-header h1 { font-size: 1.2rem; }
+    .section-subtitle { letter-spacing: 2px; font-size: 0.9rem; }
+    .add-btn { padding: 0.2rem 0.65rem; font-size: 0.68rem; letter-spacing: 1px; }
+    .modal { padding: 1.2rem 1.1rem 1rem; }
+    .modal textarea { min-height: 66px; }
   }
 </style>
 </head>
@@ -295,21 +457,122 @@
 </div>
 
 <div class="footer" id="footer"></div>
+
+<!-- 新增弹窗（仅书页使用） -->
+<div class="modal-mask" id="addMask">
+  <div class="modal">
+    <h3 id="addTitle">新增</h3>
+    <div id="addFields"></div>
+    <div class="modal-actions">
+      <span class="modal-msg" id="addMsg"></span>
+      <span class="spacer"></span>
+      <button class="btn-ghost" type="button" onclick="closeAdd()">取消</button>
+      <button class="btn-main" type="button" id="addSaveBtn" onclick="submitAdd()">保存</button>
+    </div>
+  </div>
+</div>
+
 <script>
   document.getElementById('nav-__CATEGORY__')?.classList.add('active');
-  fetch('../api/total')
+  fetch('api/total')
     .then(r => r.json())
     .then(d => { if(d.total) document.getElementById('footer').textContent = '共 ' + d.total + ' 条记录' })
     .catch(() => {});
 
-  // 点击描述展开/收起
+  // 点击描述展开/收起（有「详情」的卡片不再展开，避免和详情页重复）
   document.querySelectorAll('.card-desc').forEach(el => {
+    if (el.closest('.card.has-detail')) return;
     el.classList.add('collapsed');
     el.addEventListener('click', function(e) {
       e.stopPropagation();
       this.classList.toggle('collapsed');
       this.classList.toggle('expanded');
     });
+  });
+
+  // ── 书页：新增弹窗 ──
+  const ADD_SCHEMA = {
+    read: [
+      { k: 'title',     label: '书名 *',            ph: '书名' },
+      { k: 'author',    label: '作者',              ph: '作者' },
+      { k: 'date',      label: '日期',              ph: '2026-12' },
+      { k: 'body',      label: '读后感',            ph: '读完之后想说的话…', type: 'textarea' },
+      { k: 'excerpts',  label: '摘抄（每行一条）',   ph: '喜欢的句子…', type: 'textarea' }
+    ],
+    want: [
+      { k: 'title',     label: '书名 *',            ph: '书名' },
+      { k: 'author',    label: '作者',              ph: '作者' },
+      { k: 'recommend', label: '推荐原因',          ph: '为什么想读这本…', type: 'textarea' }
+    ]
+  };
+  const ADD_LABEL = { read: '新增 · 看过的书', want: '新增 · 想看的书' };
+  let addStatus = 'read';
+
+  function openAdd(status) {
+    addStatus = status;
+    const box = document.getElementById('addFields');
+    box.innerHTML = ADD_SCHEMA[status].map(f => {
+      const input = f.type === 'textarea'
+        ? `<textarea id="add-${f.k}" placeholder="${f.ph}"></textarea>`
+        : `<input id="add-${f.k}" placeholder="${f.ph}">`;
+      return `<label for="add-${f.k}">${f.label}</label>${input}`;
+    }).join('');
+    document.getElementById('addTitle').textContent = ADD_LABEL[status];
+    document.getElementById('addMsg').textContent = '';
+    const btn = document.getElementById('addSaveBtn');
+    btn.disabled = false;
+    btn.textContent = '保存';
+    document.getElementById('addMask').classList.add('show');
+    setTimeout(() => document.getElementById('add-title')?.focus(), 60);
+  }
+
+  function closeAdd() {
+    document.getElementById('addMask').classList.remove('show');
+  }
+
+  async function submitAdd() {
+    const val = k => (document.getElementById('add-' + k)?.value || '').trim();
+    const title = val('title');
+    const msg = document.getElementById('addMsg');
+    if (!title) { msg.textContent = '书名不能为空'; return; }
+
+    const data = { title, status: addStatus };
+    ['author', 'date', 'body', 'recommend'].forEach(k => {
+      const v = val(k);
+      if (v) data[k] = v;
+    });
+    const ex = val('excerpts');
+    if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+
+    const btn = document.getElementById('addSaveBtn');
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+    msg.textContent = '';
+    try {
+      const r = await fetch('api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: 'books', data })
+      });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.error || '保存失败');
+      msg.textContent = '正在同步…';
+      const b = await fetch('api/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      await b.json().catch(() => ({}));
+      msg.textContent = '✅ 已保存';
+      setTimeout(() => { location.href = 'books.html'; }, 400);
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = '保存';
+      msg.textContent = '保存失败：' + (err.message || err);
+    }
+  }
+
+  document.getElementById('addMask')?.addEventListener('click', e => {
+    if (e.target.id === 'addMask') closeAdd();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAdd();
   });
 </script>
 </body>

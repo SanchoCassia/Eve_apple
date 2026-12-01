@@ -5,7 +5,7 @@ build.py — 从 content/ 里的 Markdown 文件生成独立页面
 生成：index.html + books.html + films.html + tv.html + photos.html
 """
 
-import os, re
+import os, re, urllib.parse
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -110,62 +110,140 @@ def collect_cards(category):
 
 
 def collect_books_grouped():
-    """扫描 content/books/ → 按 status 分组返回 HTML"""
+    """扫描 content/books/ → 按 status 分组返回 HTML（分组标题带「新增」，卡片标题右侧带「详情」）"""
     groups = {'read': [], 'want': []}
     cat_dir = CONTENT / 'books'
     if not cat_dir.exists():
-        return '', 0
+        groups = {'read': [], 'want': []}
 
-    for f in sorted(cat_dir.iterdir(), reverse=True):
+    if cat_dir.exists():
+        for f in sorted(cat_dir.iterdir(), reverse=True):
+            if f.suffix.lower() not in ('.md', '.markdown'):
+                continue
+            meta, body = parse_frontmatter(f.read_text('utf-8'))
+            status = meta.get('status', 'read')
+            title = meta.get('title', f.stem)
+            author = meta.get('author', '')
+            date = meta.get('date', '')
+            rating = meta.get('rating', 0)
+            tags = meta.get('tags', [])
+            rec = meta.get('recommend', '')
+            desc = esc(body)
+
+            link = 'books/' + urllib.parse.quote(f.stem) + '.html'
+            card = '<div class="card has-detail">'
+            card += '<div class="card-head">'
+            card += f'<span class="card-title">{esc(title)}</span>'
+            card += f'<a class="card-detail" href="{link}">详情 →</a>'
+            card += '</div>'
+            meta_txt = author + (' · ' + str(date) if author and date else (str(date) if date else ''))
+            if meta_txt:
+                card += f'<div class="card-meta">{esc(meta_txt)}</div>'
+            if desc:
+                card += f'<div class="card-desc">{desc}</div>'
+            if rec:
+                card += f'<div class="card-recommend"><span class="rec-label">推荐原因</span>{esc(rec)}</div>'
+            if rating:
+                card += stars_html(rating)
+            if tags:
+                card += '<div class="card-tags">' + ''.join(f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>'
+            excerpts = meta.get('excerpts', [])
+            if excerpts:
+                card += '<div class="card-excerpts">'
+                for ex in excerpts[:2]:
+                    card += '<div class="card-excerpt">\u201c' + esc(ex) + '\u201d</div>'
+                if len(excerpts) > 2:
+                    card += '<div class="card-excerpt-more">\u2026还有 ' + str(len(excerpts) - 2) + ' 条摘抄</div>'
+                card += '</div>'
+            card += '</div>'
+
+            if status == 'want':
+                groups['want'].append(card)
+            else:
+                groups['read'].append(card)
+
+    # 生成带二级标题的 HTML（两个分组标题始终显示，便于随时新增）
+    parts = []
+    total = 0
+    for key, label in [('read', '看过的书'), ('want', '想看的书')]:
+        items = groups[key]
+        parts.append(
+            '<h2 class="section-subtitle">'
+            f'<span class="sub-left">{label}<span class="badge">{len(items)}</span></span>'
+            f'<button class="add-btn" type="button" onclick="openAdd(\'{key}\')">＋ 新增</button>'
+            '</h2>'
+        )
+        if items:
+            parts.append('<div class="card-grid">\n' + '\n'.join(items) + '\n</div>')
+        else:
+            parts.append('<div class="empty-hint">还没有。</div>')
+        total += len(items)
+
+    return '\n'.join(parts), total
+
+
+def generate_book_detail_pages():
+    """为每本书生成 books/<slug>.html 详情页"""
+    cat_dir = CONTENT / 'books'
+    out_dir = BASE / 'books'
+    tmpl_path = TEMPLATES / 'book_detail.html'
+    if not cat_dir.exists() or not tmpl_path.exists():
+        return 0
+    tmpl = tmpl_path.read_text('utf-8')
+    out_dir.mkdir(exist_ok=True)
+    n = 0
+    for f in sorted(cat_dir.iterdir()):
         if f.suffix.lower() not in ('.md', '.markdown'):
             continue
         meta, body = parse_frontmatter(f.read_text('utf-8'))
-        status = meta.get('status', 'read')
         title = meta.get('title', f.stem)
         author = meta.get('author', '')
         date = meta.get('date', '')
         rating = meta.get('rating', 0)
         tags = meta.get('tags', [])
-        desc = esc(body)
-
-        card = '<div class="card">'
-        card += f'<div class="card-title">{esc(title)}</div>'
-        card += f'<div class="card-meta">{esc(author)}{" · " + str(date) if author and date else (str(date) if date else "")}</div>'
-        if desc:
-            card += f'<div class="card-desc">{esc(desc)}</div>'
-        if rating:
-            card += stars_html(rating)
-        if tags:
-            card += '<div class="card-tags">' + ''.join(f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>'
+        rec = meta.get('recommend', '')
         excerpts = meta.get('excerpts', [])
+        status = meta.get('status', 'read')
+
+        meta_bits = []
+        if author:
+            meta_bits.append(f'<span>{esc(author)}</span>')
+        if date:
+            meta_bits.append(f'<span>{esc(str(date))}</span>')
+        meta_bits.append(f'<span class="chip">{"想看的书" if status == "want" else "看过的书"}</span>')
+        if rating:
+            meta_bits.append(stars_html(rating).replace('card-rating', 'stars'))
+
+        sections = []
+        if rec:
+            sections.append(
+                '<section><div class="sec-label">推 荐 原 因</div>'
+                f'<div class="recommend">{esc(rec)}</div></section>'
+            )
+        if body.strip():
+            paras = [p.strip() for p in re.split(r'\n\s*\n', body.strip()) if p.strip()]
+            body_html = ''.join(f'<p>{esc(p).replace(chr(10), "<br>")}</p>' for p in paras)
+            sections.append(
+                f'<section><div class="sec-label">读 后 感</div><div class="body">{body_html}</div></section>'
+            )
         if excerpts:
-            card += '<div class="card-excerpts">'
-            for ex in excerpts[:2]:
-                card += '<div class="card-excerpt">\u201c' + esc(ex) + '\u201d</div>'
-            if len(excerpts) > 2:
-                card += '<div class="card-excerpt-more">\u2026还有 ' + str(len(excerpts)-2) + ' 条摘抄</div>'
-            card += '</div>'
-        card += '</div>'
+            lis = ''.join(f'<li>{esc(ex)}</li>' for ex in excerpts)
+            sections.append(
+                f'<section><div class="sec-label">摘 抄</div><ul class="excerpts">{lis}</ul></section>'
+            )
+        if tags:
+            sections.append(
+                '<div class="tags">' + ''.join(f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>'
+            )
+        if not sections:
+            sections.append('<section><div class="empty-hint">还没有写内容。</div></section>')
 
-        if status == 'want':
-            groups['want'].append(card)
-        else:
-            groups['read'].append(card)
-
-    # 生成带二级标题的 HTML
-    parts = []
-    total = 0
-    for key, label in [('read', '看过的书'), ('want', '想看的书')]:
-        items = groups[key]
-        if items:
-            parts.append(f'<h2 class="section-subtitle">{label} <span class="badge">{len(items)}</span></h2>')
-            parts.append('<div class="card-grid">\n' + '\n'.join(items) + '\n</div>')
-            total += len(items)
-
-    html = '\n'.join(parts)
-    if not html:
-        html = '<div class="empty-state">还没有记录。</div>'
-    return html, total
+        html = tmpl.replace('__BOOK_TITLE__', esc(title))
+        html = html.replace('__BOOK_META__', ''.join(meta_bits))
+        html = html.replace('__BOOK_SECTIONS__', '\n'.join(sections))
+        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        n += 1
+    return n
 
 
 def collect_photos():
@@ -261,6 +339,8 @@ def build():
         if cat_key == 'books':
             html, count = collect_books_grouped()
             file_name = generate_category_page(cat_key, None, prebuilt_html=html, prebuilt_count=count)
+            details = generate_book_detail_pages()
+            print(f'   📄 书详情页: {details} 个 → books/')
         elif cat_key == 'photos':
             items = collect_photos()
             file_name = generate_category_page(cat_key, items)
