@@ -182,6 +182,15 @@ def run_build():
         return f'构建失败: {e}'
 
 
+def _set_remote(url):
+    """设置 origin 远程地址（不存在时自动添加）"""
+    r = subprocess.run(['git', 'remote', 'set-url', 'origin', url],
+                       capture_output=True, text=True, cwd=BASE, timeout=10)
+    if r.returncode != 0:
+        subprocess.run(['git', 'remote', 'add', 'origin', url],
+                       capture_output=True, text=True, cwd=BASE, timeout=10)
+
+
 def git_push():
     """自动提交并推送到 GitHub"""
     try:
@@ -204,26 +213,28 @@ def git_push():
         if r3.returncode != 0:
             return f'⚠ 提交失败: {r3.stderr.strip()[:150]}'
 
-        # 如果设置了 GITHUB_TOKEN，用它来推送
         token = os.environ.get('GITHUB_TOKEN', '')
         plain_url = 'https://github.com/SanchoCassia/Eve_apple.git'
-        if token:
-            authed_url = f'https://SanchoCassia:{token}@github.com/SanchoCassia/Eve_apple.git'
-            subprocess.run(['git', 'remote', 'set-url', 'origin', authed_url],
-                           capture_output=True, text=True, cwd=BASE, timeout=5)
 
-        r4 = subprocess.run(['git', 'push'], capture_output=True, text=True, cwd=BASE, timeout=60)
+        if not token:
+            return '⚠ 未设置 GITHUB_TOKEN，内容无法持久化'
 
-        # 推送失败可能是远端有新提交，先 rebase 再试一次
-        if r4.returncode != 0 and ('rejected' in r4.stderr or 'non-fast-forward' in r4.stderr):
+        # 用 token 认证的地址推送
+        authed_url = f'https://SanchoCassia:{token}@github.com/SanchoCassia/Eve_apple.git'
+        _set_remote(authed_url)
+
+        r4 = subprocess.run(['git', 'push', '-u', 'origin', 'main'],
+                            capture_output=True, text=True, cwd=BASE, timeout=90)
+
+        # 推送被拒（远端有更新）→ rebase 后重试
+        if r4.returncode != 0 and ('rejected' in r4.stderr or 'non-fast-forward' in r4.stderr or 'fetch first' in r4.stderr):
             subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'],
-                           capture_output=True, text=True, cwd=BASE, timeout=60)
-            r4 = subprocess.run(['git', 'push'], capture_output=True, text=True, cwd=BASE, timeout=60)
+                           capture_output=True, text=True, cwd=BASE, timeout=90)
+            r4 = subprocess.run(['git', 'push', '-u', 'origin', 'main'],
+                                capture_output=True, text=True, cwd=BASE, timeout=90)
 
-        # 恢复原始 URL（不把 token 留在配置里）
-        if token:
-            subprocess.run(['git', 'remote', 'set-url', 'origin', plain_url],
-                           capture_output=True, text=True, cwd=BASE, timeout=5)
+        # 恢复无 token 的地址（不把 token 留在配置里）
+        _set_remote(plain_url)
 
         if r4.returncode == 0:
             return '✅ 已推送到 GitHub'
