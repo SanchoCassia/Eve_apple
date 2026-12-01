@@ -5,7 +5,7 @@ build.py — 从 content/ 里的 Markdown 文件生成独立页面
 生成：index.html + books.html + films.html + tv.html + photos.html
 """
 
-import os, re, urllib.parse
+import os, re, json, urllib.parse
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -131,11 +131,8 @@ def collect_books_grouped():
             desc = esc(body)
 
             link = 'books/' + urllib.parse.quote(f.stem) + '.html'
-            card = '<div class="card has-detail">'
-            card += '<div class="card-head">'
-            card += f'<span class="card-title">{esc(title)}</span>'
-            card += f'<a class="card-detail" href="{link}">详情 →</a>'
-            card += '</div>'
+            card = f'<a class="card has-detail" href="{link}">'
+            card += f'<div class="card-title">{esc(title)}</div>'
             meta_txt = author + (' · ' + str(date) if author and date else (str(date) if date else ''))
             if meta_txt:
                 card += f'<div class="card-meta">{esc(meta_txt)}</div>'
@@ -155,7 +152,7 @@ def collect_books_grouped():
                 if len(excerpts) > 2:
                     card += '<div class="card-excerpt-more">\u2026还有 ' + str(len(excerpts) - 2) + ' 条摘抄</div>'
                 card += '</div>'
-            card += '</div>'
+            card += '</a>'
 
             if status == 'want':
                 groups['want'].append(card)
@@ -241,6 +238,7 @@ def generate_book_detail_pages():
         html = tmpl.replace('__BOOK_TITLE__', esc(title))
         html = html.replace('__BOOK_META__', ''.join(meta_bits))
         html = html.replace('__BOOK_SECTIONS__', '\n'.join(sections))
+        html = html.replace('__BOOK_SLUG__', json.dumps(f.stem, ensure_ascii=False))
         (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
         n += 1
     return n

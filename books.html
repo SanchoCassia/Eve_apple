@@ -235,26 +235,15 @@
     margin-top: 2rem;
   }
 
-  /* ── Card title row: 书名 + 详情 ── */
-  .card-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-  .card .card-detail {
-    flex: none;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
-    color: #b85a3a;
+  /* ── 书卡片：整块可点，不在卡片里写「详情」 ── */
+  a.card {
+    display: block;
+    color: inherit;
     text-decoration: none;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-    white-space: nowrap;
+    cursor: pointer;
   }
-  .card .card-detail:hover { opacity: 1; }
   .card.has-detail .card-desc {
-    cursor: default;
+    cursor: inherit;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -455,21 +444,21 @@
 <div class="container">
   <h2 class="section-subtitle"><span class="sub-left">看过的书<span class="badge">1</span></span><button class="add-btn" type="button" onclick="openAdd('read')">＋ 新增</button></h2>
 <div class="card-grid">
-<div class="card has-detail"><div class="card-head"><span class="card-title">小王子</span><a class="card-detail" href="books/%E5%B0%8F%E7%8E%8B%E5%AD%90.html">详情 →</a></div><div class="card-desc">重要的东西用眼睛是看不见的</div><div class="card-tags"><span class="tag">童话</span></div></div>
+<a class="card has-detail" href="books/%E5%B0%8F%E7%8E%8B%E5%AD%90.html"><div class="card-title">小王子</div><div class="card-desc">重要的东西用眼睛是看不见的</div><div class="card-tags"><span class="tag">童话</span></div></a>
 </div>
 <h2 class="section-subtitle"><span class="sub-left">想看的书<span class="badge">11</span></span><button class="add-btn" type="button" onclick="openAdd('want')">＋ 新增</button></h2>
 <div class="card-grid">
-<div class="card has-detail"><div class="card-head"><span class="card-title">长日将尽</span><a class="card-detail" href="books/%E9%95%BF%E6%97%A5%E5%B0%86%E5%B0%BD.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">神们自己</span><a class="card-detail" href="books/%E7%A5%9E%E4%BB%AC%E8%87%AA%E5%B7%B1.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">百年孤独</span><a class="card-detail" href="books/%E7%99%BE%E5%B9%B4%E5%AD%A4%E7%8B%AC.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">洛丽塔</span><a class="card-detail" href="books/%E6%B4%9B%E4%B8%BD%E5%A1%94.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">桑切斯的孩子们</span><a class="card-detail" href="books/%E6%A1%91%E5%88%87%E6%96%AF%E7%9A%84%E5%AD%A9%E5%AD%90%E4%BB%AC.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">李白来到旧金山</span><a class="card-detail" href="books/%E6%9D%8E%E7%99%BD%E6%9D%A5%E5%88%B0%E6%97%A7%E9%87%91%E5%B1%B1.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">时间旅行的马龙定律</span><a class="card-detail" href="books/%E6%97%B6%E9%97%B4%E6%97%85%E8%A1%8C%E7%9A%84%E9%A9%AC%E9%BE%99%E5%AE%9A%E5%BE%8B_1.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">摄影构图学</span><a class="card-detail" href="books/%E6%91%84%E5%BD%B1%E6%9E%84%E5%9B%BE%E5%AD%A6.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">吉卜力的天才们</span><a class="card-detail" href="books/%E5%90%89%E5%8D%9C%E5%8A%9B%E7%9A%84%E5%A4%A9%E6%89%8D%E4%BB%AC.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">南归货车</span><a class="card-detail" href="books/%E5%8D%97%E5%BD%92%E8%B4%A7%E8%BD%A6.html">详情 →</a></div></div>
-<div class="card has-detail"><div class="card-head"><span class="card-title">中国儒教史</span><a class="card-detail" href="books/%E4%B8%AD%E5%9B%BD%E5%84%92%E6%95%99%E5%8F%B2.html">详情 →</a></div></div>
+<a class="card has-detail" href="books/%E9%95%BF%E6%97%A5%E5%B0%86%E5%B0%BD.html"><div class="card-title">长日将尽</div></a>
+<a class="card has-detail" href="books/%E7%A5%9E%E4%BB%AC%E8%87%AA%E5%B7%B1.html"><div class="card-title">神们自己</div></a>
+<a class="card has-detail" href="books/%E7%99%BE%E5%B9%B4%E5%AD%A4%E7%8B%AC.html"><div class="card-title">百年孤独</div></a>
+<a class="card has-detail" href="books/%E6%B4%9B%E4%B8%BD%E5%A1%94.html"><div class="card-title">洛丽塔</div></a>
+<a class="card has-detail" href="books/%E6%A1%91%E5%88%87%E6%96%AF%E7%9A%84%E5%AD%A9%E5%AD%90%E4%BB%AC.html"><div class="card-title">桑切斯的孩子们</div></a>
+<a class="card has-detail" href="books/%E6%9D%8E%E7%99%BD%E6%9D%A5%E5%88%B0%E6%97%A7%E9%87%91%E5%B1%B1.html"><div class="card-title">李白来到旧金山</div></a>
+<a class="card has-detail" href="books/%E6%97%B6%E9%97%B4%E6%97%85%E8%A1%8C%E7%9A%84%E9%A9%AC%E9%BE%99%E5%AE%9A%E5%BE%8B_1.html"><div class="card-title">时间旅行的马龙定律</div></a>
+<a class="card has-detail" href="books/%E6%91%84%E5%BD%B1%E6%9E%84%E5%9B%BE%E5%AD%A6.html"><div class="card-title">摄影构图学</div></a>
+<a class="card has-detail" href="books/%E5%90%89%E5%8D%9C%E5%8A%9B%E7%9A%84%E5%A4%A9%E6%89%8D%E4%BB%AC.html"><div class="card-title">吉卜力的天才们</div></a>
+<a class="card has-detail" href="books/%E5%8D%97%E5%BD%92%E8%B4%A7%E8%BD%A6.html"><div class="card-title">南归货车</div></a>
+<a class="card has-detail" href="books/%E4%B8%AD%E5%9B%BD%E5%84%92%E6%95%99%E5%8F%B2.html"><div class="card-title">中国儒教史</div></a>
 </div>
 </div>
 

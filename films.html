@@ -235,26 +235,15 @@
     margin-top: 2rem;
   }
 
-  /* ── Card title row: 书名 + 详情 ── */
-  .card-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-  .card .card-detail {
-    flex: none;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
-    color: #b85a3a;
+  /* ── 书卡片：整块可点，不在卡片里写「详情」 ── */
+  a.card {
+    display: block;
+    color: inherit;
     text-decoration: none;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-    white-space: nowrap;
+    cursor: pointer;
   }
-  .card .card-detail:hover { opacity: 1; }
   .card.has-detail .card-desc {
-    cursor: default;
+    cursor: inherit;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
