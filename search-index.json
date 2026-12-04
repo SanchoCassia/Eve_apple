@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "三国演义",
+"author": "",
+"date": "2026-12-04",
+"status": "want",
+"desc": "",
+"url": "books/%E4%B8%89%E5%9B%BD%E6%BC%94%E4%B9%89.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "南归货车",
 "author": "",
 "date": "2026-07-15",
