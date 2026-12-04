@@ -433,6 +433,33 @@ def generate_total_json(total):
     )
 
 
+def generate_search_index():
+    """生成全站检索索引 search-index.json（书名/作者/日期/摘要，跨四个分类）"""
+    items = []
+    for cat_key, label in [('books', '书'), ('films', '电影'), ('tv', '电视'), ('photos', '照片')]:
+        d = CONTENT / cat_key
+        if not d.exists():
+            continue
+        for f in md_files_by_added(d):
+            meta, body = parse_frontmatter(f.read_text('utf-8'))
+            added = str(meta.get('added', '') or '')
+            date = str(meta.get('date') or (added[:10] if added else ''))
+            items.append({
+                'cat': label,
+                'catKey': cat_key,
+                'title': str(meta.get('title', f.stem)),
+                'author': str(meta.get('author') or meta.get('director') or ''),
+                'date': date,
+                'status': str(meta.get('status', '')),
+                'desc': truncate(body, 80),
+                'url': f'{cat_key}/' + urllib.parse.quote(f.stem) + '.html',
+            })
+    (BASE / 'search-index.json').write_text(
+        json.dumps(items, ensure_ascii=False, indent=0), 'utf-8'
+    )
+    return len(items)
+
+
 def build():
     print('📦 构建个人网站...')
     total = 0
@@ -461,6 +488,8 @@ def build():
         print(f'   {icon} {cat_key}: {actual_count} 条 → {file_name}')
 
     generate_total_json(total)
+    n_index = generate_search_index()
+    print(f'   🔍 检索索引: {n_index} 条 → search-index.json')
     print(f'   共 {total} 条记录')
     print('✅ 完成！')
 

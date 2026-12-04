@@ -4,7 +4,7 @@
    - 页面(HTML)  → 网络优先，10 秒超时则用缓存（服务器休眠也能进）
    - 其他静态    → 缓存优先 + 后台更新（图标等秒开）
 */
-const CACHE = 'sancho-shell-v3';
+const CACHE = 'sancho-shell-v4';
 const SHELL = [
   '/books.html',
   '/films.html',
@@ -44,6 +44,22 @@ self.addEventListener('fetch', (e) => {
   // 1. API：只走网络，绝不缓存
   if (url.pathname.startsWith('/api/')) {
     e.respondWith(fetch(e.request));
+    return;
+  }
+
+  // 1.5 检索索引：网络优先（内容会变），断网时用缓存
+  if (url.pathname === '/search-index.json') {
+    e.respondWith(
+      fetch(e.request)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(e.request))
+    );
     return;
   }
 

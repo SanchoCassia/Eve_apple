@@ -247,6 +247,129 @@
     margin-top: 2rem;
   }
 
+  /* ── 分组折叠 ── */
+  .section-subtitle .sub-left {
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-subtitle .caret {
+    display: inline-block;
+    font-size: 0.62rem;
+    color: #bdb5ab;
+    margin-right: 0.45rem;
+    transition: transform 0.2s;
+  }
+  .section-subtitle.collapsed .caret {
+    transform: rotate(-90deg);
+  }
+  .section-subtitle.collapsed .badge::after {
+    content: '（已收起）';
+    color: #d8d2c9;
+  }
+  .card-grid.hidden {
+    display: none;
+  }
+
+  /* ── 检索 ── */
+  .search-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 26, 22, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 200;
+    padding: 8vh 1.2rem 2rem;
+    overflow-y: auto;
+  }
+  .search-mask.open { display: block; }
+  .search-panel {
+    max-width: 560px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #f0ece6;
+  }
+  .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #2c2c2c;
+    letter-spacing: 1px;
+    background: transparent;
+  }
+  .search-bar input::placeholder { color: #c9c3ba; }
+  .search-close {
+    border: none;
+    background: #f5f2ee;
+    color: #999;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    padding: 0.3rem 0.7rem;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .search-results {
+    max-height: 62vh;
+    overflow-y: auto;
+  }
+  .search-item {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f7f4f0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: #fbf8f4; }
+  .search-item .si-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .search-item .si-title {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #2c2c2c;
+  }
+  .search-item .si-cat {
+    font-size: 0.65rem;
+    color: #b85a3a;
+    background: #faf1ea;
+    border-radius: 8px;
+    padding: 0.05rem 0.4rem;
+    letter-spacing: 1px;
+  }
+  .search-item .si-meta {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 0.2rem;
+  }
+  .search-item mark {
+    background: #ffe9a8;
+    color: inherit;
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+  .search-hint {
+    padding: 1.6rem 1rem;
+    text-align: center;
+    color: #c9c3ba;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+  }
+
   /* ── 书卡片：整块可点，不在卡片里写「详情」 ── */
   a.card {
     display: block;
@@ -467,6 +590,7 @@
     <a href="films.html" id="nav-films">电影</a>
     <a href="tv.html" id="nav-tv">电视</a>
     <a href="photos.html" id="nav-photos">照片</a>
+    <a href="javascript:void(0)" onclick="openSearch()" id="nav-search">搜索</a>
   </div>
 </div>
 
@@ -715,6 +839,144 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
+  }
+</script>
+
+<!-- ── 全站检索 ── -->
+<div class="search-mask" id="searchMask">
+  <div class="search-panel">
+    <div class="search-bar">
+      <input id="searchInput" type="search" placeholder="搜索书名、作者、日期…" autocomplete="off" enterkeyhint="search">
+      <button class="search-close" type="button" onclick="closeSearch()">关闭</button>
+    </div>
+    <div class="search-results" id="searchResults">
+      <div class="search-hint">输入关键词，搜全部收藏（书名 / 作者 / 日期）</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // localStorage 安全包装（隐私模式/无痕可能抛错）
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ── 分组收起 / 展开 ──
+  (function () {
+    const cat = 'films';
+    document.querySelectorAll('.section-subtitle').forEach((h, idx) => {
+      const grid = h.nextElementSibling;
+      if (!grid || !grid.classList.contains('card-grid')) return;
+      const left = h.querySelector('.sub-left');
+      if (!left || left.querySelector('.caret')) return;
+
+      const caret = document.createElement('span');
+      caret.className = 'caret';
+      caret.textContent = '▼';
+      left.insertBefore(caret, left.firstChild);
+
+      const key = 'collapse:' + cat + ':' + idx;
+      const apply = (collapsed) => {
+        grid.classList.toggle('hidden', collapsed);
+        h.classList.toggle('collapsed', collapsed);
+      };
+      apply(LS.get(key) === '1');
+
+      left.addEventListener('click', () => {
+        const next = !h.classList.contains('collapsed');
+        apply(next);
+        LS.set(key, next ? '1' : '0');
+      });
+    });
+  })();
+
+  // ── 全站检索 ──
+  let SEARCH_INDEX = null;
+
+  async function loadIndex() {
+    if (SEARCH_INDEX) return SEARCH_INDEX;
+    const cached = LS.get('searchIndex:v1');
+    if (cached) {
+      try { SEARCH_INDEX = JSON.parse(cached); } catch (e) { SEARCH_INDEX = null; }
+    }
+    try {
+      const r = await fetch('/search-index.json', { cache: 'no-cache' });
+      SEARCH_INDEX = await r.json();
+      LS.set('searchIndex:v1', JSON.stringify(SEARCH_INDEX));
+    } catch (e) {
+      if (!SEARCH_INDEX) SEARCH_INDEX = [];
+    }
+    return SEARCH_INDEX;
+  }
+
+  async function openSearch() {
+    document.getElementById('searchMask').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const input = document.getElementById('searchInput');
+    input.value = '';
+    document.getElementById('searchResults').innerHTML =
+      '<div class="search-hint">输入关键词，搜全部收藏（书名 / 作者 / 日期）</div>';
+    await loadIndex();
+    setTimeout(() => input.focus(), 60);
+  }
+
+  function closeSearch() {
+    document.getElementById('searchMask').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlight(text, q) {
+    const safe = escHtml(text);
+    if (!q) return safe;
+    const i = safe.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return safe;
+    return safe.slice(0, i) + '<mark>' + safe.slice(i, i + q.length) + '</mark>' + safe.slice(i + q.length);
+  }
+
+  function renderResults(q) {
+    const box = document.getElementById('searchResults');
+    const kw = q.trim();
+    if (!kw) {
+      box.innerHTML = '<div class="search-hint">输入关键词，搜全部收藏（书名 / 作者 / 日期）</div>';
+      return;
+    }
+    const k = kw.toLowerCase();
+    const hits = (SEARCH_INDEX || []).filter(it =>
+      (it.title || '').toLowerCase().includes(k) ||
+      (it.author || '').toLowerCase().includes(k) ||
+      (it.date || '').includes(kw) ||
+      (it.desc || '').toLowerCase().includes(k)
+    );
+    if (!hits.length) {
+      box.innerHTML = '<div class="search-hint">没有找到「' + escHtml(kw) + '」</div>';
+      return;
+    }
+    box.innerHTML = hits.slice(0, 60).map(it => {
+      const meta = [it.author, it.date].filter(Boolean).join(' · ');
+      return '<a class="search-item" href="' + it.url + '">' +
+        '<div class="si-top"><span class="si-title">' + highlight(it.title, kw) + '</span>' +
+        '<span class="si-cat">' + escHtml(it.cat) + '</span></div>' +
+        (meta ? '<div class="si-meta">' + highlight(meta, kw) + '</div>' : '') +
+        '</a>';
+    }).join('');
+  }
+
+  document.getElementById('searchInput').addEventListener('input', e => renderResults(e.target.value));
+  document.getElementById('searchMask').addEventListener('click', e => {
+    if (e.target.id === 'searchMask') closeSearch();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeSearch();
+  });
+
+  // 从首页「搜索」入口过来时（books.html?search=1）自动打开检索
+  if (location.search.indexOf('search') >= 0) {
+    window.addEventListener('load', () => setTimeout(openSearch, 120));
   }
 </script>
 </body>
