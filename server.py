@@ -226,6 +226,15 @@ def git_push():
         subprocess.run(['git', 'config', 'user.name', 'sancho-bot'],
                        capture_output=True, text=True, cwd=BASE, timeout=10)
 
+        # Render 常以 detached HEAD 运行：此时提交不会落到任何分支，
+        # `git push origin main` 会变成「Everything up-to-date」并返回 0，
+        # 看起来成功但实际什么都没推。先归到 main 分支。
+        head_ref = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'],
+                                  capture_output=True, text=True, cwd=BASE, timeout=10).stdout.strip()
+        if head_ref == 'HEAD':
+            subprocess.run(['git', 'checkout', '-B', 'main'],
+                           capture_output=True, text=True, cwd=BASE, timeout=30)
+
         # 添加所有变更
         subprocess.run(['git', 'add', '-A'], capture_output=True, text=True, cwd=BASE, timeout=10)
 
@@ -261,10 +270,20 @@ def git_push():
         # 恢复无 token 的地址（不把 token 留在配置里）
         _set_remote(plain_url)
 
+        # 退出码 0 不等于推送成功（可能 Everything up-to-date），核对远端 SHA
         if r4.returncode == 0:
-            return '✅ 已推送到 GitHub'
-        else:
-            return f'⚠ 推送失败: {r4.stderr.strip()[:200]}'
+            local_sha = subprocess.run(['git', 'rev-parse', 'HEAD'],
+                                       capture_output=True, text=True, cwd=BASE, timeout=10).stdout.strip()
+            _set_remote(authed_url)
+            lsr = subprocess.run(['git', 'ls-remote', 'origin', 'refs/heads/main'],
+                                 capture_output=True, text=True, cwd=BASE, timeout=60)
+            _set_remote(plain_url)
+            remote_sha = lsr.stdout.split()[0] if lsr.stdout.strip() else ''
+            if remote_sha and remote_sha == local_sha:
+                return '✅ 已推送到 GitHub'
+            return (f'⚠ 推送未生效（本地 {local_sha[:7] or "?"} / 远端 {remote_sha[:7] or "?"}）'
+                    f' {r4.stderr.strip()[:120]}')
+        return f'⚠ 推送失败: {r4.stderr.strip()[:200]}'
     except subprocess.TimeoutExpired:
         return '⏱ 推送超时'
     except Exception as e:
