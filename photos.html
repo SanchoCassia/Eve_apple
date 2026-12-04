@@ -370,6 +370,45 @@
     letter-spacing: 1px;
   }
 
+  /* ── 同步失败常驻警告 ── */
+  .sync-banner {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 300;
+    background: #b3261e;
+    color: #fff;
+    padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
+    font-size: 0.82rem;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.22);
+  }
+  .sync-banner.show { display: block; }
+  .sync-banner b { font-weight: 600; }
+  .sync-banner .sb-detail {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    opacity: 0.82;
+    word-break: break-all;
+  }
+  .sync-banner .sb-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.7rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
   /* ── 书卡片：整块可点，不在卡片里写「详情」 ── */
   a.card {
     display: block;
@@ -810,13 +849,26 @@
       if (!j.success) throw new Error(j.error || '保存失败');
 
       msg.textContent = '正在同步…';
-      await fetch('api/build', {
+      const buildResp = await fetch('api/build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}'
-      }).catch(() => {});
+      }).then(x => x.json()).catch(() => null);
+
+      const push = (buildResp && buildResp.push) || '';
+      const syncFailed = push.indexOf('✅') !== 0 && push.indexOf('没有新变更') < 0;
+
+      if (syncFailed) {
+        // 同步失败 = 内容随时可能丢，必须让用户看见
+        msg.textContent = '⚠️ 已保存，但未同步到 GitHub';
+        showSyncBanner(push || '未知原因');
+        btn.disabled = false;
+        btn.textContent = '保存';
+        return;
+      }
+
       msg.textContent = '✅ 已保存';
-      setTimeout(() => { location.href = cat + '.html'; }, 400);
+      setTimeout(() => { location.href = cat + '.html?t=' + Date.now(); }, 400);
     } catch (err) {
       btn.disabled = false;
       btn.textContent = '保存';
@@ -840,6 +892,13 @@
 </script>
 
 <!-- ── 全站检索 ── -->
+<div class="sync-banner" id="syncBanner">
+  <button class="sb-close" type="button" onclick="document.getElementById('syncBanner').classList.remove('show')">知道了</button>
+  <b>⚠️ 内容已保存，但没能同步到 GitHub</b><br>
+  下次更新网站时这条内容会丢失。请配置 GITHUB_TOKEN（详见说明）。
+  <span class="sb-detail" id="syncBannerDetail"></span>
+</div>
+
 <div class="search-mask" id="searchMask">
   <div class="search-panel">
     <div class="search-bar">
@@ -921,6 +980,14 @@
   function closeSearch() {
     document.getElementById('searchMask').classList.remove('open');
     document.body.style.overflow = '';
+  }
+
+  // 同步失败 → 常驻红色警告条
+  function showSyncBanner(detail) {
+    const b = document.getElementById('syncBanner');
+    const d = document.getElementById('syncBannerDetail');
+    if (d) d.textContent = detail ? '原因：' + String(detail).replace(/^⚠\s*/, '') : '';
+    if (b) b.classList.add('show');
   }
 
   function escHtml(s) {

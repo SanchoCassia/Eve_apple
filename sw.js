@@ -1,10 +1,10 @@
 /* 李三秋的记录 — Service Worker
    策略：
    - /api/      → 只走网络（保证数据最新）
-   - 页面(HTML)  → 网络优先，10 秒超时则用缓存（服务器休眠也能进）
+   - 页面(HTML)  → 网络优先，4 秒超时则用缓存（服务器休眠也能进）
    - 其他静态    → 缓存优先 + 后台更新（图标等秒开）
 */
-const CACHE = 'sancho-shell-v4';
+const CACHE = 'sancho-shell-v5';
 const SHELL = [
   '/books.html',
   '/films.html',
@@ -58,7 +58,11 @@ self.addEventListener('fetch', (e) => {
           }
           return resp;
         })
-        .catch(() => caches.match(e.request))
+        .catch(() =>
+          caches.match(e.request).then(
+            (r) => r || new Response('[]', { headers: { 'Content-Type': 'application/json' } })
+          )
+        )
     );
     return;
   }
@@ -68,7 +72,7 @@ self.addEventListener('fetch', (e) => {
   // 2. 页面导航：网络优先，超时或失败回退缓存
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      Promise.race([fetch(e.request), timeout(10000)])
+      Promise.race([fetch(e.request), timeout(4000)])
         .then((resp) => {
           if (resp && resp.ok) {
             const copy = resp.clone();
@@ -77,7 +81,12 @@ self.addEventListener('fetch', (e) => {
           return resp;
         })
         .catch(() =>
-          caches.match(e.request).then((r) => r || caches.match('/books.html'))
+          caches.match(e.request, { ignoreSearch: true })
+            .then((r) => r || caches.match('/books.html'))
+            .then((r) => r || new Response(
+              '<meta charset="utf-8"><p style="font:16px system-ui;padding:2rem">服务器正在唤醒，请稍后刷新。</p>',
+              { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+            ))
         )
     );
     return;

@@ -229,6 +229,11 @@ def git_push():
         # 添加所有变更
         subprocess.run(['git', 'add', '-A'], capture_output=True, text=True, cwd=BASE, timeout=10)
 
+        token = os.environ.get('GITHUB_TOKEN', '')
+        plain_url = 'https://github.com/SanchoCassia/Eve_apple.git'
+        if not token:
+            return '⚠ 未设置 GITHUB_TOKEN，内容无法持久化'
+
         # 没有变更就跳过
         r2 = subprocess.run(['git', 'diff', '--cached', '--quiet'], capture_output=True, cwd=BASE, timeout=10)
         if r2.returncode == 0:
@@ -238,12 +243,6 @@ def git_push():
                             capture_output=True, text=True, cwd=BASE, timeout=10)
         if r3.returncode != 0:
             return f'⚠ 提交失败: {r3.stderr.strip()[:150]}'
-
-        token = os.environ.get('GITHUB_TOKEN', '')
-        plain_url = 'https://github.com/SanchoCassia/Eve_apple.git'
-
-        if not token:
-            return '⚠ 未设置 GITHUB_TOKEN，内容无法持久化'
 
         # 用 token 认证的地址推送
         authed_url = f'https://SanchoCassia:{token}@github.com/SanchoCassia/Eve_apple.git'
