@@ -328,6 +328,20 @@ def json_response(data, status=200):
 class AdminHandler(http.server.SimpleHTTPRequestHandler):
     """HTTP 请求处理"""
 
+    # 静态文件显式声明 UTF-8，避免部分移动端浏览器（尤其 iOS PWA）
+    # 把中文按 ISO-8859-1 解码成乱码
+    extensions_map = dict(http.server.SimpleHTTPRequestHandler.extensions_map)
+    extensions_map.update({
+        '.html': 'text/html; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.js': 'application/javascript; charset=utf-8',
+        '.json': 'application/json; charset=utf-8',
+        '.webmanifest': 'application/manifest+json; charset=utf-8',
+        '.md': 'text/markdown; charset=utf-8',
+        '.svg': 'image/svg+xml; charset=utf-8',
+        '.txt': 'text/plain; charset=utf-8',
+    })
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE), **kwargs)
 

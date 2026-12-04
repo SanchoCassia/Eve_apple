@@ -78,6 +78,16 @@ def truncate(text, n=120):
     return text[:n].rstrip() + '…' if len(text) > n else text
 
 
+def write_atomic(path, text):
+    """原子写入：先写 .tmp 再 os.replace。
+    重建时页面会被并发访问，直接 write_text 会让访问者读到半截文件（乱码/截断）。"""
+    path = Path(path)
+    tmp = path.with_name(path.name + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
 def md_files_by_added(cat_dir):
     """按 frontmatter 的 added（添加时间）倒序 —— 最新添加的排最前。
     没有 added 的（老数据）排到最后，彼此按标题排序。"""
@@ -251,7 +261,7 @@ def generate_book_detail_pages():
         html = html.replace('__BOOK_META__', ''.join(meta_bits))
         html = html.replace('__BOOK_SECTIONS__', '\n'.join(sections))
         html = html.replace('__BOOK_SLUG__', json.dumps(f.stem, ensure_ascii=False))
-        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        write_atomic(out_dir / f'{f.stem}.html', html)
         n += 1
     return n
 
@@ -301,7 +311,7 @@ def generate_item_detail_pages(category):
         html = html.replace('__ITEM_SLUG__', json.dumps(f.stem, ensure_ascii=False))
         html = html.replace('__ITEM_CAT__', json.dumps(category))
         html = html.replace('__ITEM_LABEL__', CATEGORIES[category]['title'])
-        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        write_atomic(out_dir / f'{f.stem}.html', html)
         n += 1
     return n
 
@@ -338,7 +348,7 @@ def generate_photo_detail_pages():
         html = html.replace('__PHOTO_IMG__', img or '<div class="no-img">还没有图片</div>')
         html = html.replace('__PHOTO_DESC__', esc(body).replace('\n', '<br>') if body.strip() else '')
         html = html.replace('__PHOTO_SLUG__', json.dumps(f.stem, ensure_ascii=False))
-        (out_dir / f'{f.stem}.html').write_text(html, 'utf-8')
+        write_atomic(out_dir / f'{f.stem}.html', html)
         n += 1
     return n
 
@@ -403,7 +413,7 @@ def generate_category_page(category_key, cards, prebuilt_html=None, prebuilt_cou
     html = html.replace('__PAGE_ADD__', page_add)
 
     output_path = BASE / cat['file']
-    output_path.write_text(html, 'utf-8')
+    write_atomic(output_path, html)
     return cat['file']
 
 
@@ -422,15 +432,9 @@ def generate_total_json(total):
     """生成总数 JSON 供首页 footer 调用"""
     import json
     (BASE / 'api').mkdir(exist_ok=True)
-    (BASE / 'api' / 'total').write_text(
-        json.dumps({'total': total}, ensure_ascii=False),
-        'utf-8'
-    )
+    write_atomic(BASE / 'api' / 'total', json.dumps({'total': total}, ensure_ascii=False))
     # 也做一份在根目录方便
-    (BASE / 'total.json').write_text(
-        json.dumps({'total': total}, ensure_ascii=False),
-        'utf-8'
-    )
+    write_atomic(BASE / 'total.json', json.dumps({'total': total}, ensure_ascii=False))
 
 
 def clean_orphan_details(cat_key):
@@ -469,9 +473,7 @@ def generate_search_index():
                 'desc': truncate(body, 80),
                 'url': f'{cat_key}/' + urllib.parse.quote(f.stem) + '.html',
             })
-    (BASE / 'search-index.json').write_text(
-        json.dumps(items, ensure_ascii=False, indent=0), 'utf-8'
-    )
+    write_atomic(BASE / 'search-index.json', json.dumps(items, ensure_ascii=False, indent=0))
     return len(items)
 
 
