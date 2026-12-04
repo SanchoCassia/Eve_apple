@@ -1,15 +1,26 @@
 /* 李三秋的记录 — Service Worker
-   静态资源：缓存优先（App 秒开，不等服务器唤醒）
-   API 请求：永远走网络（保证数据最新）
+   策略：
+   - /api/      → 只走网络（保证数据最新）
+   - 页面(HTML)  → 网络优先，10 秒超时则用缓存（服务器休眠也能进）
+   - 其他静态    → 缓存优先 + 后台更新（图标等秒开）
 */
-const CACHE = 'sancho-shell-v2';
+const CACHE = 'sancho-shell-v3';
 const SHELL = [
+  '/books.html',
+  '/films.html',
+  '/tv.html',
+  '/photos.html',
+  '/index.html',
   '/admin.html',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
 ];
+
+function timeout(ms) {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -30,7 +41,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // API：永远走网络，绝不缓存
+  // 1. API：只走网络，绝不缓存
   if (url.pathname.startsWith('/api/')) {
     e.respondWith(fetch(e.request));
     return;
@@ -38,7 +49,25 @@ self.addEventListener('fetch', (e) => {
 
   if (e.request.method !== 'GET') return;
 
-  // 静态资源：先给缓存（秒开），后台静默更新
+  // 2. 页面导航：网络优先，超时或失败回退缓存
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      Promise.race([fetch(e.request), timeout(10000)])
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
+          return resp;
+        })
+        .catch(() =>
+          caches.match(e.request).then((r) => r || caches.match('/books.html'))
+        )
+    );
+    return;
+  }
+
+  // 3. 其他静态资源：缓存优先 + 后台更新
   e.respondWith(
     caches.match(e.request).then((cached) => {
       const fresh = fetch(e.request)
