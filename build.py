@@ -78,13 +78,25 @@ def truncate(text, n=120):
     return text[:n].rstrip() + '…' if len(text) > n else text
 
 
+def md_files_by_added(cat_dir):
+    """按 frontmatter 的 added（添加时间）倒序 —— 最新添加的排最前。
+    没有 added 的（老数据）排到最后，彼此按标题排序。"""
+    files = [f for f in cat_dir.iterdir() if f.suffix.lower() in ('.md', '.markdown')]
+
+    def key(f):
+        meta, _ = parse_frontmatter(f.read_text('utf-8'))
+        return (str(meta.get('added', '') or ''), str(meta.get('title', f.stem)))
+
+    return sorted(files, key=key, reverse=True)
+
+
 def collect_cards(category):
     """扫描 content/{category}/ → 卡片 HTML 列表"""
     cards = []
     cat_dir = CONTENT / category
     if not cat_dir.exists():
         return cards
-    for f in sorted(cat_dir.iterdir(), reverse=True):
+    for f in md_files_by_added(cat_dir):
         if f.suffix.lower() not in ('.md', '.markdown'):
             continue
         meta, body = parse_frontmatter(f.read_text('utf-8'))
@@ -117,7 +129,7 @@ def collect_books_grouped():
         groups = {'read': [], 'want': []}
 
     if cat_dir.exists():
-        for f in sorted(cat_dir.iterdir(), reverse=True):
+        for f in md_files_by_added(cat_dir):
             if f.suffix.lower() not in ('.md', '.markdown'):
                 continue
             meta, body = parse_frontmatter(f.read_text('utf-8'))
@@ -195,7 +207,7 @@ def generate_book_detail_pages():
         meta, body = parse_frontmatter(f.read_text('utf-8'))
         title = meta.get('title', f.stem)
         author = meta.get('author', '')
-        date = meta.get('date', '')
+        date = meta.get('date') or str(meta.get('added', '') or '')[:10]
         rating = meta.get('rating', 0)
         tags = meta.get('tags', [])
         rec = meta.get('recommend', '')
@@ -260,7 +272,7 @@ def generate_item_detail_pages(category):
         meta, body = parse_frontmatter(f.read_text('utf-8'))
         title = meta.get('title', f.stem)
         director = meta.get('director', meta.get('author', ''))
-        date = meta.get('date', '')
+        date = meta.get('date') or str(meta.get('added', '') or '')[:10]
         rating = meta.get('rating', 0)
         tags = meta.get('tags', [])
 
@@ -310,7 +322,7 @@ def generate_photo_detail_pages():
         meta, body = parse_frontmatter(f.read_text('utf-8'))
         title = meta.get('title', f.stem)
         file = meta.get('file', '')
-        date = meta.get('date', '')
+        date = meta.get('date') or str(meta.get('added', '') or '')[:10]
 
         img = ''
         if file:
@@ -337,7 +349,7 @@ def collect_photos():
     cat_dir = CONTENT / 'photos'
     if not cat_dir.exists():
         return cells
-    for f in sorted(cat_dir.iterdir(), reverse=True):
+    for f in md_files_by_added(cat_dir):
         if f.suffix.lower() not in ('.md', '.markdown'):
             continue
         meta, body = parse_frontmatter(f.read_text('utf-8'))

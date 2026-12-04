@@ -8,12 +8,13 @@ server.py — 本地管理服务器
 
 import http.server
 import json, os, subprocess, urllib.parse, base64, uuid, mimetypes
+from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 CONTENT = BASE / 'content'
 UPLOADS = BASE / 'uploads' / 'photos'
-PORT = 8080
+PORT = int(os.environ.get('PORT', 8080))
 
 
 # ── 工具函数 ──
@@ -42,6 +43,7 @@ def list_entries(category):
                 'rating': meta.get('rating', 0),
                 'status': meta.get('status', ''),
                 'recommend': meta.get('recommend', ''),
+                'added': meta.get('added', ''),
                 'excerpts': meta.get('excerpts', []),
                 'tags': meta.get('tags', []),
                 'type': meta.get('type', ''),
@@ -66,6 +68,7 @@ def get_entry(category, slug):
         'rating': meta.get('rating', 0),
         'status': meta.get('status', 'read'),
         'recommend': meta.get('recommend', ''),
+        'added': meta.get('added', ''),
         'excerpts': meta.get('excerpts', []),
         'tags': meta.get('tags', []),
         'type': meta.get('type', ''),
@@ -135,7 +138,7 @@ def _scalar(v):
 def build_frontmatter(data):
     """从 data dict 生成 frontmatter + body"""
     lines = ['---']
-    for key in ['title', 'author', 'director', 'date', 'status', 'type', 'file', 'recommend']:
+    for key in ['title', 'author', 'director', 'date', 'status', 'type', 'file', 'recommend', 'added']:
         val = _scalar(data.get(key, ''))
         if val:
             lines.append(f'{key}: {val}')
@@ -377,6 +380,15 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
                 while (CONTENT / category / f'{slug}.md').exists():
                     slug = f'{orig_slug}_{counter}'
                     counter += 1
+                # 新建：记录添加时间
+                entry_data.setdefault('added', datetime.now().strftime('%Y-%m-%dT%H:%M:%S'))
+            else:
+                # 编辑：沿用原有的 added，没有才补
+                existing = get_entry(category, slug) or {}
+                entry_data.setdefault(
+                    'added',
+                    existing.get('added') or datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+                )
             save_entry(category, slug, entry_data)
             self._send_json({'success': True, 'slug': slug})
 
