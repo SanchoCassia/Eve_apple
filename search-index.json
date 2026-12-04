@@ -112,16 +112,6 @@
 {
 "cat": "书",
 "catKey": "books",
-"title": "百年孤独",
-"author": "",
-"date": "2026-07-15",
-"status": "want",
-"desc": "",
-"url": "books/%E7%99%BE%E5%B9%B4%E5%AD%A4%E7%8B%AC.html"
-},
-{
-"cat": "书",
-"catKey": "books",
 "title": "小王子",
 "author": "",
 "date": "2026-07-15",
