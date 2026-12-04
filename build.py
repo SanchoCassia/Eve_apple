@@ -433,6 +433,21 @@ def generate_total_json(total):
     )
 
 
+def clean_orphan_details(cat_key):
+    """删除已没有对应 .md 的详情页（条目删除后残留的孤儿 HTML）"""
+    out_dir = BASE / cat_key
+    src_dir = CONTENT / cat_key
+    if not out_dir.exists():
+        return 0
+    stems = {f.stem for f in src_dir.glob('*.md')} if src_dir.exists() else set()
+    removed = 0
+    for h in out_dir.glob('*.html'):
+        if h.stem not in stems:
+            h.unlink()
+            removed += 1
+    return removed
+
+
 def generate_search_index():
     """生成全站检索索引 search-index.json（书名/作者/日期/摘要，跨四个分类）"""
     items = []
@@ -486,6 +501,10 @@ def build():
         icon = CATEGORIES[cat_key]['icon']
         actual_count = count
         print(f'   {icon} {cat_key}: {actual_count} 条 → {file_name}')
+
+        orphans = clean_orphan_details(cat_key)
+        if orphans:
+            print(f'   🧹 {cat_key}: 清理孤儿详情页 {orphans} 个')
 
     generate_total_json(total)
     n_index = generate_search_index()
