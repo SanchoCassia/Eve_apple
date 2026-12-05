@@ -40,21 +40,38 @@ def parse_frontmatter(text):
             if yaml:
                 meta = yaml.safe_load(fm_text) or {}
             else:
+                # 无 PyYAML 时的兜底解析：必须同时支持
+                #   tags: [a, b]        （行内列表）
+                #   excerpts:           （多行列表）
+                #     - "第一句"
+                cur_list_key = None
                 for line in fm_text.split('\n'):
-                    if ':' in line:
-                        k, v = line.split(':', 1)
-                        k = k.strip()
-                        v = v.strip().strip('"\'')
-                        if k in ('tags',):
-                            if v.startswith('[') and v.endswith(']'):
-                                meta[k] = [t.strip().strip('"\'') for t in v[1:-1].split(',') if t.strip()]
-                            else:
-                                meta[k] = [v]
-                        elif k == 'rating':
-                            try: meta[k] = int(v)
-                            except: meta[k] = 0
-                        else:
-                            meta[k] = v
+                    if not line.strip():
+                        continue
+                    stripped = line.strip()
+                    # 列表项
+                    if stripped.startswith('- ') and cur_list_key:
+                        meta[cur_list_key].append(stripped[2:].strip().strip('"\''))
+                        continue
+                    # 只认顶格 key，避免把正文里的冒号误当字段
+                    if line[:1] in (' ', '\t') or ':' not in line:
+                        continue
+                    k, v = line.split(':', 1)
+                    k = k.strip()
+                    v = v.strip()
+                    if v == '':
+                        cur_list_key = k
+                        meta[k] = []
+                        continue
+                    cur_list_key = None
+                    v = v.strip('"\'')
+                    if k == 'tags' and v.startswith('[') and v.endswith(']'):
+                        meta[k] = [t.strip().strip('"\'') for t in v[1:-1].split(',') if t.strip()]
+                    elif k == 'rating':
+                        try: meta[k] = int(v)
+                        except: meta[k] = 0
+                    else:
+                        meta[k] = v
     return meta, body
 
 
