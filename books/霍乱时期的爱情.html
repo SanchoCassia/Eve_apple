@@ -90,6 +90,65 @@
     padding: 0.7rem 1rem; margin-bottom: 0.7rem;
     font-size: 0.88rem; color: #6b6560; font-style: italic;
   }
+
+  /* ── 读后感 / 摘抄：默认收起 ── */
+  .fold {
+    border-top: 1px solid #f2ede7;
+    padding-top: 0.2rem;
+  }
+  .fold:first-of-type { border-top: none; }
+  .fold > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.1rem 0;
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    color: #b85a3a;
+  }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::before {
+    content: '▸';
+    font-size: 0.62rem;
+    color: #cdbfb1;
+    transition: transform 0.2s;
+  }
+  .fold[open] > summary::before { transform: rotate(90deg); }
+  .fold > summary::after {
+    content: '展开';
+    font-size: 0.66rem;
+    letter-spacing: 1px;
+    color: #cfc8bf;
+    margin-left: auto;
+  }
+  .fold[open] > summary::after { content: '收起'; }
+  .fold .fold-count {
+    font-size: 0.66rem;
+    letter-spacing: 1px;
+    color: #c9c2b8;
+  }
+  .fold > .body { padding-bottom: 0.6rem; }
+
+  /* 摘抄编号 */
+  .excerpts { counter-reset: ex; }
+  .excerpts li {
+    position: relative;
+    padding-left: 2.4rem;
+  }
+  .excerpts li::before {
+    counter-increment: ex;
+    content: counter(ex);
+    position: absolute;
+    left: 0.75rem;
+    top: 0.72rem;
+    font-size: 0.66rem;
+    font-style: normal;
+    letter-spacing: 0;
+    color: #c3a68f;
+  }
   .tags { margin-top: 2rem; }
   .tags .tag {
     display: inline-block; font-size: 0.68rem; padding: 0.05rem 0.55rem;
@@ -129,6 +188,27 @@
   }
   .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: #cfae97; }
   .modal textarea { resize: vertical; min-height: 78px; }
+
+  /* ── 摘抄输入行（可增删） ── */
+  .excerpt-rows { display: flex; flex-direction: column; gap: 0.45rem; }
+  .excerpt-row { display: flex; align-items: center; gap: 0.4rem; }
+  .excerpt-row .excerpt-no {
+    flex: 0 0 1.2rem; text-align: right; font-size: 0.72rem; color: #c3a68f;
+  }
+  .excerpt-row .excerpt-input { flex: 1 1 auto; min-width: 0; }
+  .excerpt-row .row-del {
+    flex: 0 0 auto; width: 1.7rem; height: 1.7rem; line-height: 1; padding: 0;
+    border: 1px solid #e8e1d8; background: #fff; color: #c0b6ab;
+    border-radius: 50%; font-size: 0.95rem; cursor: pointer;
+  }
+  .excerpt-row .row-del:hover { color: #b85a3a; border-color: #d9c3b1; }
+  .add-row-btn {
+    width: 100%; margin-top: 0.55rem; padding: 0.45rem 0.8rem;
+    font-family: inherit; font-size: 0.75rem; letter-spacing: 1px;
+    color: #b85a3a; background: #fdfaf6;
+    border: 1px dashed #e6d8c9; border-radius: 6px; cursor: pointer;
+  }
+  .add-row-btn:hover { background: #f9f2ea; }
   .modal .modal-actions {
     display: flex; align-items: center; gap: 0.6rem; margin-top: 1.2rem;
   }
@@ -176,7 +256,8 @@
     <span>加西亚马尔克斯 杨玲译</span><span>2026-12-05</span><span class="chip">看过的书</span>
   </div>
 
-  <section><div class="sec-label">读 后 感</div><div class="body"><p>霍乱时期的爱情 加西亚马尔克斯 杨玲 译<br>比百年孤独更好读的巨作，作者写作过程中对时间线的转换，人物视角的切换都十分丝滑，也说明作者在写出百年孤独将近二十年后，变成了更厉害的作家。我认为这是一个以费尔明娜 达萨为轴的故事，父亲带着女儿来到异国他乡，新的环境，父亲功利性的严格管教并没有阻止美丽的费尔明娜成为优雅的，得体的，聪慧的小姐。爱情最初的模样是惊鸿一瞥，窗外飘来的小提琴，秘密交换的书信，和弗洛伦蒂诺只见过一面却好像爱的不可自拔。但是，在和父亲斗争，借助电报员传递书信并且相信这其中的爱情至死不渝的旅途结束之后，费尔明娜看见的人冲破了她的幻想，于是“她挥了挥手，把他从自己的生活中抹掉了”。我觉得这和龙妈在床上那时候极为相似，都是人物魅力的顶峰。然后是乌尔比诺医生，名门望族，学医从医，回到故乡，名利双收。医生的一切似乎都循规蹈矩，衣锦还乡尽管对故乡的美好幻想一度破裂，向美丽的费尔明娜求爱结婚，尽管当时似乎没有爱情，在婚姻中使唤要求妻子，同时也包容尊重妻子，爱情在那慢慢发生，甚至向别人告诉他的一样出轨，然后被抓到坦白。他在正确的时间出现在费尔明娜的世界，让费尔明娜没有考虑到他的名望钱财的时候就做出了决定，而费尔明娜学习，适应，斗争的本事让她融入了医生的阶层，两个人的缺点都成了生活中不可缺少的一部分，这是属于两个人的爱情。医生做出了所有正确的或者说似乎正确的决定，几乎幸福的过了一生，甚至幸福的死去。阿里萨则更偏执疯狂，年少的爱情在心里埋下了扭曲的种子，从船上夺走他童贞的女人，母亲引进来的寡妇开始，到肚子上写字被杀死的鸽子女，街上狂欢的真疯子，剧院邻座的女人，母狮莱昂娜（说不的魅力女人），甚至是14岁的侄女。阿里萨病态的，坚定的爱着费尔明娜的时候，畜生一样地猎艳。医生死后，我认为费尔明娜完全可以从心所欲不逾矩，她和阿里萨简直是光明和黑暗两面，费尔明娜不相信所有的丑事，而阿里萨不表露任何的恶行。阿里萨一点点窥探，像下水道的老鼠，好像身后的一切都不存在。费尔明娜则是重新爱上一个会思考有见解，把自己从伤心中拉出来，会说“我为你保持了童贞”这种屁话哄自己开心的运船公司的董事长。我觉得他们会死在船上，死在各自满意的故事里。</p></div></section>
+  <details class="fold"><summary>读 后 感</summary><div class="body"><p>霍乱时期的爱情 加西亚马尔克斯 杨玲 译<br>比百年孤独更好读的巨作，作者写作过程中对时间线的转换，人物视角的切换都十分丝滑，也说明作者在写出百年孤独将近二十年后，变成了更厉害的作家。我认为这是一个以费尔明娜 达萨为轴的故事，父亲带着女儿来到异国他乡，新的环境，父亲功利性的严格管教并没有阻止美丽的费尔明娜成为优雅的，得体的，聪慧的小姐。爱情最初的模样是惊鸿一瞥，窗外飘来的小提琴，秘密交换的书信，和弗洛伦蒂诺只见过一面却好像爱的不可自拔。但是，在和父亲斗争，借助电报员传递书信并且相信这其中的爱情至死不渝的旅途结束之后，费尔明娜看见的人冲破了她的幻想，于是“她挥了挥手，把他从自己的生活中抹掉了”。我觉得这和龙妈在床上那时候极为相似，都是人物魅力的顶峰。然后是乌尔比诺医生，名门望族，学医从医，回到故乡，名利双收。医生的一切似乎都循规蹈矩，衣锦还乡尽管对故乡的美好幻想一度破裂，向美丽的费尔明娜求爱结婚，尽管当时似乎没有爱情，在婚姻中使唤要求妻子，同时也包容尊重妻子，爱情在那慢慢发生，甚至向别人告诉他的一样出轨，然后被抓到坦白。他在正确的时间出现在费尔明娜的世界，让费尔明娜没有考虑到他的名望钱财的时候就做出了决定，而费尔明娜学习，适应，斗争的本事让她融入了医生的阶层，两个人的缺点都成了生活中不可缺少的一部分，这是属于两个人的爱情。医生做出了所有正确的或者说似乎正确的决定，几乎幸福的过了一生，甚至幸福的死去。阿里萨则更偏执疯狂，年少的爱情在心里埋下了扭曲的种子，从船上夺走他童贞的女人，母亲引进来的寡妇开始，到肚子上写字被杀死的鸽子女，街上狂欢的真疯子，剧院邻座的女人，母狮莱昂娜（说不的魅力女人），甚至是14岁的侄女。阿里萨病态的，坚定的爱着费尔明娜的时候，畜生一样地猎艳。医生死后，我认为费尔明娜完全可以从心所欲不逾矩，她和阿里萨简直是光明和黑暗两面，费尔明娜不相信所有的丑事，而阿里萨不表露任何的恶行。阿里萨一点点窥探，像下水道的老鼠，好像身后的一切都不存在。费尔明娜则是重新爱上一个会思考有见解，把自己从伤心中拉出来，会说“我为你保持了童贞”这种屁话哄自己开心的运船公司的董事长。我觉得他们会死在船上，死在各自满意的故事里。</p></div></details>
+<details class="fold"><summary>摘 抄<span class="fold-count">2</span></summary><ol class="excerpts"><li>他们的脚步踏在砖地上，像马蹄声一样回荡。敞开的阳台上时而飘来零星的说话声，有卧房中的喁喁私语，也有被虚无缥缈的声响和熟睡小巷中茉莉花的热烈芬芳升华了的爱的呜咽。</li><li>然而，多年以后的某一天，弗洛伦蒂诺.阿里萨在对镜梳头的时候，终于发现了他们之间的相似之处。也就是在那时他明白了一个人意识到自己开始变了，是源于他发现自己开始长得像父亲了。</li></ol></details>
 </div>
 
 <div class="footer">李三秋</div>
@@ -206,20 +287,81 @@
     { k: 'author',    label: '作者' },
     { k: 'date',      label: '日期',           ph: '2026-12',          scope: 'read' },
     { k: 'body',      label: '读后感',         ph: '读完之后想说的话…',  scope: 'read',  type: 'textarea' },
-    { k: 'excerpts',  label: '摘抄（每行一条）', ph: '喜欢的句子…',        scope: 'read',  type: 'textarea' },
+    { k: 'excerpts',  label: '摘抄',                                          scope: 'read',  type: 'excerptlist' },
     { k: 'recommend', label: '推荐原因',       ph: '为什么想读这本…',    scope: 'want',  type: 'textarea' }
   ];
+
+  // ── 摘抄：可动态增删的输入行（编辑弹窗内） ──
+  function excerptRow(value) {
+    const v = escapeAttr(value == null ? '' : value);
+    return '<div class="excerpt-row">' +
+      '<span class="excerpt-no"></span>' +
+      `<input class="excerpt-input" placeholder="喜欢的句子…" value="${v}">` +
+      '<button type="button" class="row-del" onclick="removeExcerptRow(this)" aria-label="删除这条">×</button>' +
+      '</div>';
+  }
+
+  function excerptBox() {
+    return document.querySelector('#editFields .excerpt-rows');
+  }
+
+  function renumberExcerptRows() {
+    const box = excerptBox();
+    if (!box) return;
+    box.querySelectorAll('.excerpt-row').forEach((row, i) => {
+      const no = row.querySelector('.excerpt-no');
+      if (no) no.textContent = (i + 1) + '.';
+    });
+  }
+
+  function addExcerptRow(value) {
+    const box = excerptBox();
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', excerptRow(value || ''));
+    renumberExcerptRows();
+    const rows = box.querySelectorAll('.excerpt-input');
+    rows[rows.length - 1]?.focus();
+  }
+
+  function removeExcerptRow(btn) {
+    const box = excerptBox();
+    if (!box) return;
+    const row = btn.closest('.excerpt-row');
+    if (!row) return;
+    if (box.querySelectorAll('.excerpt-row').length > 1) {
+      row.remove();
+      renumberExcerptRows();
+    } else {
+      row.querySelector('input').value = '';
+    }
+  }
+
+  function collectExcerpts() {
+    const box = excerptBox();
+    if (!box) return [];
+    return Array.from(box.querySelectorAll('.excerpt-input'))
+      .map(i => i.value.trim()).filter(Boolean);
+  }
 
   function renderFields(data, status) {
     const box = document.getElementById('editFields');
     box.innerHTML = FIELDS.map(f => {
       const val = data[f.k] == null ? '' : data[f.k];
-      const control = f.type === 'textarea'
-        ? `<textarea id="e-${f.k}" placeholder="${f.ph || ''}">${escapeHtml(val)}</textarea>`
-        : `<input id="e-${f.k}" placeholder="${f.ph || ''}" value="${escapeAttr(val)}">`;
+      let control;
+      if (f.type === 'textarea') {
+        control = `<textarea id="e-${f.k}" placeholder="${f.ph || ''}">${escapeHtml(val)}</textarea>`;
+      } else if (f.type === 'excerptlist') {
+        const list = Array.isArray(val) ? val : (val ? String(val).split('\n') : []);
+        const rows = (list.length ? list : ['']).map(v => excerptRow(v)).join('');
+        control = `<div class="excerpt-rows" id="e-excerpts">${rows}</div>` +
+                  '<button type="button" class="add-row-btn" onclick="addExcerptRow()">＋ 再加一条摘抄</button>';
+      } else {
+        control = `<input id="e-${f.k}" placeholder="${f.ph || ''}" value="${escapeAttr(val)}">`;
+      }
       const hide = f.scope && f.scope !== status ? ' style="display:none"' : '';
       return `<div data-scope="${f.scope || ''}"${hide}><label for="e-${f.k}">${f.label}</label>${control}</div>`;
     }).join('');
+    renumberExcerptRows();
   }
 
   function applyScope(status) {
@@ -274,8 +416,10 @@
       const v = val(k);
       if (v) data[k] = v;
     });
-    const ex = val('excerpts');
-    if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+    // 只在「看过的」状态下提交摘抄，避免切到「想看的」时把已写的摘抄清空
+    if (document.getElementById('e-status').value === 'read') {
+      data.excerpts = collectExcerpts();
+    }
 
     const btn = document.getElementById('editSaveBtn');
     btn.disabled = true;
