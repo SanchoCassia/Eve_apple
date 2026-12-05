@@ -153,32 +153,26 @@ def collect_books_grouped():
             desc = esc(body)
 
             link = 'books/' + urllib.parse.quote(f.stem) + '.html'
-            card = f'<a class="card has-detail" href="{link}">'
-            card += f'<div class="card-title">{esc(title)}</div>'
             meta_txt = author + (' · ' + str(date) if author and date else (str(date) if date else ''))
-            if meta_txt:
-                card += f'<div class="card-meta">{esc(meta_txt)}</div>'
-            if desc:
-                card += f'<div class="card-desc">{desc}</div>'
-            if rec:
-                card += f'<div class="card-recommend"><span class="rec-label">推荐原因</span>{esc(rec)}</div>'
-            if rating:
-                card += stars_html(rating)
-            if tags:
-                card += '<div class="card-tags">' + ''.join(f'<span class="tag">{esc(str(t))}</span>' for t in tags) + '</div>'
-            excerpts = meta.get('excerpts', [])
-            if excerpts:
-                card += '<div class="card-excerpts">'
-                for ex in excerpts[:2]:
-                    card += '<div class="card-excerpt">\u201c' + esc(ex) + '\u201d</div>'
-                if len(excerpts) > 2:
-                    card += '<div class="card-excerpt-more">\u2026还有 ' + str(len(excerpts) - 2) + ' 条摘抄</div>'
-                card += '</div>'
-            card += '</a>'
-
             if status == 'want':
+                # 想看的书：卡片保留推荐原因等信息，便于挑选
+                card = f'<a class="card has-detail" href="{link}">'
+                card += f'<div class="card-title">{esc(title)}</div>'
+                if meta_txt:
+                    card += f'<div class="card-meta">{esc(meta_txt)}</div>'
+                if rec:
+                    card += f'<div class="card-recommend"><span class="rec-label">推荐原因</span>{esc(rec)}</div>'
+                if body.strip():
+                    card += f'<div class="card-desc">{esc(body)}</div>'
+                card += '</a>'
                 groups['want'].append(card)
             else:
+                # 看过的书：外面只露书名 + 作者，读后感/摘抄都在详情页里收起
+                card = f'<a class="card has-detail card-simple" href="{link}">'
+                card += f'<div class="card-title">{esc(title)}</div>'
+                if author:
+                    card += f'<div class="card-meta">{esc(author)}</div>'
+                card += '</a>'
                 groups['read'].append(card)
 
     # 生成带二级标题的 HTML（两个分组标题始终显示，便于随时新增）
@@ -243,12 +237,15 @@ def generate_book_detail_pages():
             paras = [p.strip() for p in re.split(r'\n\s*\n', body.strip()) if p.strip()]
             body_html = ''.join(f'<p>{esc(p).replace(chr(10), "<br>")}</p>' for p in paras)
             sections.append(
-                f'<section><div class="sec-label">读 后 感</div><div class="body">{body_html}</div></section>'
+                '<details class="fold"><summary>读 后 感</summary>'
+                f'<div class="body">{body_html}</div></details>'
             )
         if excerpts:
             lis = ''.join(f'<li>{esc(ex)}</li>' for ex in excerpts)
             sections.append(
-                f'<section><div class="sec-label">摘 抄</div><ul class="excerpts">{lis}</ul></section>'
+                f'<details class="fold"><summary>摘 抄'
+                f'<span class="fold-count">{len(excerpts)}</span></summary>'
+                f'<ol class="excerpts">{lis}</ol></details>'
             )
         if tags:
             sections.append(

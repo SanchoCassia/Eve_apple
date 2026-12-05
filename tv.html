@@ -504,6 +504,44 @@
   }
   .modal .add-preview img { width: 100%; display: block; }
   .modal input:focus, .modal textarea:focus { border-color: #cfae97; }
+
+  /* ── 摘抄输入行（可增删） ── */
+  .excerpt-rows { display: flex; flex-direction: column; gap: 0.45rem; }
+  .excerpt-row { display: flex; align-items: center; gap: 0.4rem; }
+  .excerpt-row .excerpt-no {
+    flex: 0 0 1.2rem;
+    text-align: right;
+    font-size: 0.72rem;
+    color: #c3a68f;
+  }
+  .excerpt-row .excerpt-input { flex: 1 1 auto; min-width: 0; }
+  .excerpt-row .row-del {
+    flex: 0 0 auto;
+    width: 1.7rem; height: 1.7rem;
+    line-height: 1;
+    padding: 0;
+    border: 1px solid #eadfd3;
+    background: #fff;
+    color: #c0b6ab;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .excerpt-row .row-del:hover { color: #b85a3a; border-color: #d9c3b1; }
+  .add-row-btn {
+    width: 100%;
+    margin-top: 0.55rem;
+    padding: 0.45rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: #b85a3a;
+    background: #fdfaf6;
+    border: 1px dashed #e6d8c9;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .add-row-btn:hover { background: #f9f2ea; }
   .modal textarea { resize: vertical; min-height: 78px; }
   .modal .modal-actions {
     display: flex;
@@ -689,7 +727,7 @@
       { k: 'author',    label: '作者',              ph: '作者' },
       { k: 'date',      label: '日期',              ph: '2026-12' },
       { k: 'body',      label: '读后感',            ph: '读完之后想说的话…', type: 'textarea' },
-      { k: 'excerpts',  label: '摘抄（每行一条）',   ph: '喜欢的句子…', type: 'textarea' }
+      { k: 'excerpts',  label: '摘抄',              type: 'excerptlist' }
     ],
     want: [
       { k: 'title',     label: '书名 *',            ph: '书名' },
@@ -725,6 +763,49 @@
   };
   let addKind = 'read';
 
+  // ── 摘抄：可动态增加/删除的输入行 ──
+  function excerptRowHtml(value) {
+    const v = (value || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return '<div class="excerpt-row">' +
+      '<span class="excerpt-no"></span>' +
+      `<input class="excerpt-input" placeholder="喜欢的句子…" value="${v}">` +
+      '<button type="button" class="row-del" onclick="removeExcerptRow(this)" aria-label="删除这条">×</button>' +
+      '</div>';
+  }
+
+  function renumberExcerptRows() {
+    document.querySelectorAll('#add-excerpts .excerpt-row').forEach((row, i) => {
+      const no = row.querySelector('.excerpt-no');
+      if (no) no.textContent = (i + 1) + '.';
+    });
+  }
+
+  function addExcerptRow(value) {
+    const box = document.getElementById('add-excerpts');
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', excerptRowHtml(value));
+    renumberExcerptRows();
+    const rows = box.querySelectorAll('.excerpt-input');
+    rows[rows.length - 1]?.focus();
+  }
+
+  function removeExcerptRow(btn) {
+    const box = document.getElementById('add-excerpts');
+    if (!box) return;
+    const row = btn.closest('.excerpt-row');
+    if (row && box.querySelectorAll('.excerpt-row').length > 1) {
+      row.remove();
+      renumberExcerptRows();
+    } else if (row) {
+      row.querySelector('input').value = '';
+    }
+  }
+
+  function collectExcerpts() {
+    return Array.from(document.querySelectorAll('#add-excerpts .excerpt-input'))
+      .map(i => i.value.trim()).filter(Boolean);
+  }
+
   function openAdd(kind) {
     addKind = kind;
     const box = document.getElementById('addFields');
@@ -732,6 +813,9 @@
       let control;
       if (f.type === 'textarea') {
         control = `<textarea id="add-${f.k}" placeholder="${f.ph || ''}"></textarea>`;
+      } else if (f.type === 'excerptlist') {
+        control = '<div class="excerpt-rows" id="add-excerpts">' + excerptRowHtml() + '</div>' +
+                  '<button type="button" class="add-row-btn" onclick="addExcerptRow()">＋ 再加一条摘抄</button>';
       } else if (f.type === 'select') {
         control = `<select id="add-${f.k}">` + f.options.map(o =>
           `<option value="${o[0]}">${o[1]}</option>`).join('') + '</select>';
@@ -745,6 +829,7 @@
     }).join('');
     document.getElementById('addTitle').textContent = ADD_LABEL[kind];
     document.getElementById('addMsg').textContent = '';
+    renumberExcerptRows();
     const btn = document.getElementById('addSaveBtn');
     btn.disabled = false;
     btn.textContent = '保存';
@@ -812,8 +897,8 @@
           const v = val(k);
           if (v) data[k] = v;
         });
-        const ex = val('excerpts');
-        if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+        const exs = collectExcerpts();
+        if (exs.length) data.excerpts = exs;
       } else if (cat === 'films' || cat === 'tv') {
         const director = val('director');
         if (director) data.director = director;
