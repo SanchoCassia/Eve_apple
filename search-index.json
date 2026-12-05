@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "我们的箱根驿传",
+"author": "",
+"date": "2026-12-05",
+"status": "want",
+"desc": "",
+"url": "books/%E6%88%91%E4%BB%AC%E7%9A%84%E7%AE%B1%E6%A0%B9%E9%A9%BF%E4%BC%A0.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "虚拟偶像爱抖露",
 "author": "",
 "date": "2026-12-05",
