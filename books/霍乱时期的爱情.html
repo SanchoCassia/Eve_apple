@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>霍乱时期的爱情 · 李三秋</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2c2c2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="三秋">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script>const SLUG = "霍乱时期的爱情";</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: -apple-system, "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+                 "Helvetica Neue", Arial, sans-serif;
+    background: #faf8f5;
+    color: #2c2c2c;
+    line-height: 1.85;
+  }
+  .top-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 760px; margin: 0 auto; padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid #ece7e0;
+  }
+  .top-nav .site-title {
+    font-family: "Noto Serif SC", "STSong", serif;
+    font-size: 1rem; letter-spacing: 4px; color: #1a1a1a; text-decoration: none;
+  }
+  .top-nav .site-title:hover { color: #b85a3a; }
+  .top-nav .links { display: flex; gap: 1.5rem; }
+  .top-nav .links a {
+    text-decoration: none; color: #999; font-size: 0.8rem;
+    letter-spacing: 2px; transition: color 0.2s;
+  }
+  .top-nav .links a:hover, .top-nav .links a.active { color: #b85a3a; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.5rem 4rem; }
+
+  .back {
+    display: inline-block; font-size: 0.78rem; letter-spacing: 1px;
+    color: #b0a89e; text-decoration: none; margin-bottom: 1.4rem;
+  }
+  .back:hover { color: #b85a3a; }
+
+  .head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 1rem;
+  }
+  h1 {
+    font-size: 1.6rem; font-weight: 500; letter-spacing: 3px;
+    color: #1a1a1a; line-height: 1.4;
+  }
+  .head-actions { display: flex; gap: 0.4rem; flex: none; padding-top: 0.35rem; }
+  .head-actions button {
+    font-family: inherit; font-size: 0.72rem; letter-spacing: 1px;
+    color: #b0a89e; background: transparent; border: 1px solid transparent;
+    border-radius: 12px; padding: 0.15rem 0.6rem; cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .head-actions button:hover { color: #b85a3a; border-color: #e6d9cd; }
+  .head-actions .del:hover { color: #c0392b; border-color: #efd4cf; }
+
+  .meta {
+    margin-top: 0.6rem; font-size: 0.8rem; color: #a8a29a;
+    letter-spacing: 1px; display: flex; flex-wrap: wrap; gap: 0.7rem;
+  }
+  .meta .chip {
+    font-size: 0.7rem; padding: 0.05rem 0.55rem; border-radius: 10px;
+    background: #f3eee8; color: #a08d7c; letter-spacing: 1px;
+  }
+  .stars { color: #d4a017; font-size: 0.85rem; letter-spacing: 2px; }
+
+  section { margin-top: 2rem; }
+  .sec-label {
+    font-size: 0.78rem; letter-spacing: 3px; color: #b85a3a;
+    margin-bottom: 0.7rem;
+  }
+  .body p { margin-bottom: 0.9rem; font-size: 0.95rem; color: #3d3a36; }
+  .recommend {
+    background: #fff; border: 1px solid #ece7e0; border-radius: 6px;
+    padding: 1rem 1.2rem; font-size: 0.9rem; color: #5d574f;
+  }
+  .excerpts { list-style: none; }
+  .excerpts li {
+    background: #fff; border-left: 2px solid #eadfd3; border-radius: 0 4px 4px 0;
+    padding: 0.7rem 1rem; margin-bottom: 0.7rem;
+    font-size: 0.88rem; color: #6b6560; font-style: italic;
+  }
+  .tags { margin-top: 2rem; }
+  .tags .tag {
+    display: inline-block; font-size: 0.68rem; padding: 0.05rem 0.55rem;
+    border-radius: 9px; background: #f5f2ee; color: #999;
+    margin: 0 0.3rem 0.3rem 0;
+  }
+  .footer {
+    text-align: center; padding: 2rem 0; color: #ddd;
+    font-size: 0.75rem; letter-spacing: 2px;
+  }
+
+  /* ── 编辑弹窗 ── */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(30, 26, 22, 0.35);
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem; z-index: 200;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 8px; width: 100%; max-width: 430px;
+    max-height: 88vh; overflow-y: auto; padding: 1.4rem 1.4rem 1.2rem;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  }
+  .modal h3 {
+    font-size: 0.95rem; font-weight: 500; letter-spacing: 3px;
+    color: #1a1a1a; margin-bottom: 0.6rem;
+  }
+  .modal label {
+    display: block; font-size: 0.75rem; color: #999;
+    letter-spacing: 1px; margin: 0.75rem 0 0.3rem;
+  }
+  .modal input, .modal textarea, .modal select {
+    width: 100%; font-family: inherit; font-size: 0.9rem; color: #2c2c2c;
+    background: #fcfaf8; border: 1px solid #e8e1d8; border-radius: 5px;
+    padding: 0.55rem 0.7rem; line-height: 1.6; outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: #cfae97; }
+  .modal textarea { resize: vertical; min-height: 78px; }
+  .modal .modal-actions {
+    display: flex; align-items: center; gap: 0.6rem; margin-top: 1.2rem;
+  }
+  .modal .modal-actions .spacer { flex: 1; }
+  .modal button {
+    font-family: inherit; font-size: 0.8rem; letter-spacing: 1px;
+    border-radius: 5px; padding: 0.45rem 1rem; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .modal .btn-ghost { background: #fff; border-color: #e5ddd3; color: #999; }
+  .modal .btn-main { background: #b85a3a; color: #fff; }
+  .modal .btn-main:disabled { opacity: 0.6; cursor: default; }
+  .modal .modal-msg { font-size: 0.75rem; color: #b85a3a; letter-spacing: 1px; min-height: 1rem; }
+
+  @media (max-width: 600px) {
+    .top-nav { flex-direction: column; gap: 0.5rem; }
+    h1 { font-size: 1.3rem; }
+    .modal { padding: 1.2rem 1.1rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a class="site-title" href="../index.html">李三秋</a>
+  <div class="links">
+    <a href="../books.html" class="active">书</a>
+    <a href="../films.html">电影</a>
+    <a href="../tv.html">电视</a>
+    <a href="../photos.html">照片</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <a class="back" href="../books.html">← 回到书</a>
+
+  <div class="head">
+    <h1>霍乱时期的爱情</h1>
+    <div class="head-actions">
+      <button type="button" onclick="openEdit()">编辑</button>
+      <button type="button" class="del" onclick="removeBook()">删除</button>
+    </div>
+  </div>
+  <div class="meta">
+    <span>加西亚马尔克斯 杨玲译</span><span>2026-12-05</span><span class="chip">看过的书</span>
+  </div>
+
+  <section><div class="sec-label">读 后 感</div><div class="body"><p>霍乱时期的爱情 加西亚马尔克斯 杨玲 译<br>比百年孤独更好读的巨作，作者写作过程中对时间线的转换，人物视角的切换都十分丝滑，也说明作者在写出百年孤独将近二十年后，变成了更厉害的作家。我认为这是一个以费尔明娜 达萨为轴的故事，父亲带着女儿来到异国他乡，新的环境，父亲功利性的严格管教并没有阻止美丽的费尔明娜成为优雅的，得体的，聪慧的小姐。爱情最初的模样是惊鸿一瞥，窗外飘来的小提琴，秘密交换的书信，和弗洛伦蒂诺只见过一面却好像爱的不可自拔。但是，在和父亲斗争，借助电报员传递书信并且相信这其中的爱情至死不渝的旅途结束之后，费尔明娜看见的人冲破了她的幻想，于是“她挥了挥手，把他从自己的生活中抹掉了”。我觉得这和龙妈在床上那时候极为相似，都是人物魅力的顶峰。然后是乌尔比诺医生，名门望族，学医从医，回到故乡，名利双收。医生的一切似乎都循规蹈矩，衣锦还乡尽管对故乡的美好幻想一度破裂，向美丽的费尔明娜求爱结婚，尽管当时似乎没有爱情，在婚姻中使唤要求妻子，同时也包容尊重妻子，爱情在那慢慢发生，甚至向别人告诉他的一样出轨，然后被抓到坦白。他在正确的时间出现在费尔明娜的世界，让费尔明娜没有考虑到他的名望钱财的时候就做出了决定，而费尔明娜学习，适应，斗争的本事让她融入了医生的阶层，两个人的缺点都成了生活中不可缺少的一部分，这是属于两个人的爱情。医生做出了所有正确的或者说似乎正确的决定，几乎幸福的过了一生，甚至幸福的死去。阿里萨则更偏执疯狂，年少的爱情在心里埋下了扭曲的种子，从船上夺走他童贞的女人，母亲引进来的寡妇开始，到肚子上写字被杀死的鸽子女，街上狂欢的真疯子，剧院邻座的女人，母狮莱昂娜（说不的魅力女人），甚至是14岁的侄女。阿里萨病态的，坚定的爱着费尔明娜的时候，畜生一样地猎艳。医生死后，我认为费尔明娜完全可以从心所欲不逾矩，她和阿里萨简直是光明和黑暗两面，费尔明娜不相信所有的丑事，而阿里萨不表露任何的恶行。阿里萨一点点窥探，像下水道的老鼠，好像身后的一切都不存在。费尔明娜则是重新爱上一个会思考有见解，把自己从伤心中拉出来，会说“我为你保持了童贞”这种屁话哄自己开心的运船公司的董事长。我觉得他们会死在船上，死在各自满意的故事里。</p></div></section>
+</div>
+
+<div class="footer">李三秋</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal-mask" id="editMask">
+  <div class="modal">
+    <h3 id="editTitle">编辑</h3>
+    <label for="e-status">状态</label>
+    <select id="e-status">
+      <option value="read">看过的</option>
+      <option value="want">想看的</option>
+    </select>
+    <div id="editFields"></div>
+    <div class="modal-actions">
+      <span class="modal-msg" id="editMsg"></span>
+      <span class="spacer"></span>
+      <button class="btn-ghost" type="button" onclick="closeEdit()">取消</button>
+      <button class="btn-main" type="button" id="editSaveBtn" onclick="submitEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIELDS = [
+    { k: 'title',     label: '书名 *' },
+    { k: 'author',    label: '作者' },
+    { k: 'date',      label: '日期',           ph: '2026-12',          scope: 'read' },
+    { k: 'body',      label: '读后感',         ph: '读完之后想说的话…',  scope: 'read',  type: 'textarea' },
+    { k: 'excerpts',  label: '摘抄（每行一条）', ph: '喜欢的句子…',        scope: 'read',  type: 'textarea' },
+    { k: 'recommend', label: '推荐原因',       ph: '为什么想读这本…',    scope: 'want',  type: 'textarea' }
+  ];
+
+  function renderFields(data, status) {
+    const box = document.getElementById('editFields');
+    box.innerHTML = FIELDS.map(f => {
+      const val = data[f.k] == null ? '' : data[f.k];
+      const control = f.type === 'textarea'
+        ? `<textarea id="e-${f.k}" placeholder="${f.ph || ''}">${escapeHtml(val)}</textarea>`
+        : `<input id="e-${f.k}" placeholder="${f.ph || ''}" value="${escapeAttr(val)}">`;
+      const hide = f.scope && f.scope !== status ? ' style="display:none"' : '';
+      return `<div data-scope="${f.scope || ''}"${hide}><label for="e-${f.k}">${f.label}</label>${control}</div>`;
+    }).join('');
+  }
+
+  function applyScope(status) {
+    document.querySelectorAll('#editFields [data-scope]').forEach(el => {
+      const sc = el.getAttribute('data-scope');
+      el.style.display = (!sc || sc === status) ? '' : 'none';
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/"/g, '&quot;');
+  }
+
+  async function openEdit() {
+    const msg = document.getElementById('editMsg');
+    document.getElementById('editTitle').textContent = '编辑';
+    msg.textContent = '加载中…';
+    document.getElementById('editMask').classList.add('show');
+    try {
+      const r = await fetch('../api/get?category=books&slug=' + encodeURIComponent(SLUG));
+      const d = await r.json();
+      if (d.error) throw new Error(d.error);
+      const status = d.status || 'read';
+      document.getElementById('e-status').value = status;
+      renderFields(d, status);
+      msg.textContent = '';
+    } catch (err) {
+      msg.textContent = '加载失败：' + (err.message || err);
+    }
+  }
+
+  function closeEdit() {
+    document.getElementById('editMask').classList.remove('show');
+  }
+
+  function val(k) {
+    const el = document.getElementById('e-' + k);
+    return el ? el.value.trim() : '';
+  }
+
+  async function submitEdit() {
+    const msg = document.getElementById('editMsg');
+    const title = val('title');
+    if (!title) { msg.textContent = '书名不能为空'; return; }
+    const status = document.getElementById('e-status').value;
+
+    const data = { title, status };
+    ['author', 'date', 'body', 'recommend'].forEach(k => {
+      const v = val(k);
+      if (v) data[k] = v;
+    });
+    const ex = val('excerpts');
+    if (ex) data.excerpts = ex.split('\n').map(s => s.trim()).filter(s => s);
+
+    const btn = document.getElementById('editSaveBtn');
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+    msg.textContent = '';
+    try {
+      const r = await fetch('../api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: 'books', slug: SLUG, data })
+      });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.error || '保存失败');
+      msg.textContent = '正在同步…';
+      await fetch('../api/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      }).catch(() => {});
+      msg.textContent = '✅ 已保存';
+      setTimeout(() => location.reload(), 400);
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = '保存';
+      msg.textContent = '保存失败：' + (err.message || err);
+    }
+  }
+
+  async function removeBook() {
+    if (!confirm('确定删除《' + document.querySelector('h1').textContent + '》吗？')) return;
+    try {
+      const r = await fetch('../api/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: 'books', slug: SLUG })
+      });
+      const j = await r.json();
+      if (!j.success) throw new Error('删除失败');
+      await fetch('../api/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      }).catch(() => {});
+      location.href = '../books.html';
+    } catch (err) {
+      alert('删除失败：' + (err.message || err));
+    }
+  }
+
+  document.getElementById('e-status').addEventListener('change', e => applyScope(e.target.value));
+  document.getElementById('editMask').addEventListener('click', e => {
+    if (e.target.id === 'editMask') closeEdit();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEdit(); });
+</script>
+</body>
+</html>
