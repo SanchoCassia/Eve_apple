@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "法国的现代地图",
+"author": "",
+"date": "2026-12-05",
+"status": "want",
+"desc": "",
+"url": "books/%E6%B3%95%E5%9B%BD%E7%9A%84%E7%8E%B0%E4%BB%A3%E5%9C%B0%E5%9B%BE.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "叫魂",
 "author": "",
 "date": "2026-12-05",
