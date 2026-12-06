@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "纸上纪录片",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E7%BA%B8%E4%B8%8A%E7%BA%AA%E5%BD%95%E7%89%87.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "黑镜头",
 "author": "",
 "date": "2026-12-06",
