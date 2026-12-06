@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "星之继承者",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E6%98%9F%E4%B9%8B%E7%BB%A7%E6%89%BF%E8%80%85.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "喜乐会",
 "author": "",
 "date": "2026-12-06",
