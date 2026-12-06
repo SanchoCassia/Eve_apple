@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "中国摄影史",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E4%B8%AD%E5%9B%BD%E6%91%84%E5%BD%B1%E5%8F%B2.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "世界摄影史",
 "author": "",
 "date": "2026-12-06",
