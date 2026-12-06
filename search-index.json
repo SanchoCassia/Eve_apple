@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "身体性别摄影",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E8%BA%AB%E4%BD%93%E6%80%A7%E5%88%AB%E6%91%84%E5%BD%B1.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "中国摄影史",
 "author": "",
 "date": "2026-12-06",
