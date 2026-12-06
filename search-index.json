@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "火车上的中国人",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E7%81%AB%E8%BD%A6%E4%B8%8A%E7%9A%84%E4%B8%AD%E5%9B%BD%E4%BA%BA.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "毛以后的中国",
 "author": "",
 "date": "2026-12-06",
