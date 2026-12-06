@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "喜乐会",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E5%96%9C%E4%B9%90%E4%BC%9A.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "恐龙的移动轨迹",
 "author": "",
 "date": "2026-12-06",
