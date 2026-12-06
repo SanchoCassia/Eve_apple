@@ -22,16 +22,6 @@
 {
 "cat": "书",
 "catKey": "books",
-"title": "毛以后的中国",
-"author": "",
-"date": "2026-12-06",
-"status": "want",
-"desc": "",
-"url": "books/%E6%AF%9B%E4%BB%A5%E5%90%8E%E7%9A%84%E4%B8%AD%E5%9B%BD.html"
-},
-{
-"cat": "书",
-"catKey": "books",
 "title": "纸上纪录片",
 "author": "",
 "date": "2026-12-06",
