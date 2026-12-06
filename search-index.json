@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "怎样阅读照片",
+"author": "",
+"date": "2026-12-06",
+"status": "want",
+"desc": "",
+"url": "books/%E6%80%8E%E6%A0%B7%E9%98%85%E8%AF%BB%E7%85%A7%E7%89%87.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "论摄影",
 "author": "",
 "date": "2026-12-06",
