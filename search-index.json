@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "摄影哲学的思考",
+"author": "",
+"date": "2026-12-09",
+"status": "want",
+"desc": "",
+"url": "books/%E6%91%84%E5%BD%B1%E5%93%B2%E5%AD%A6%E7%9A%84%E6%80%9D%E8%80%83.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "万历十五年",
 "author": "",
 "date": "2026-12-09",
