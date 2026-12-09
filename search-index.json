@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "观看之道",
+"author": "",
+"date": "2026-12-09",
+"status": "want",
+"desc": "",
+"url": "books/%E8%A7%82%E7%9C%8B%E4%B9%8B%E9%81%93.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "摄影哲学的思考",
 "author": "",
 "date": "2026-12-09",
