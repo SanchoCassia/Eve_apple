@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "哥德尔，艾舍尔，巴赫，集异璧之大成",
+"author": "侯世达",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E5%93%A5%E5%BE%B7%E5%B0%94%EF%BC%8C%E8%89%BE%E8%88%8D%E5%B0%94%EF%BC%8C%E5%B7%B4%E8%B5%AB%EF%BC%8C%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "那不勒斯四部曲",
 "author": "",
 "date": "2026-12-12",
