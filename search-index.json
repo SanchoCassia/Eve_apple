@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "贪婪的多巴胺",
+"author": "丹尼尔利伯曼",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E8%B4%AA%E5%A9%AA%E7%9A%84%E5%A4%9A%E5%B7%B4%E8%83%BA.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "第三种黑猩猩",
 "author": "贾雷德戴蒙德",
 "date": "2026-12-12",
