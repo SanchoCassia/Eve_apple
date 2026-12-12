@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "那不勒斯四部曲",
+"author": "",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E9%82%A3%E4%B8%8D%E5%8B%92%E6%96%AF%E5%9B%9B%E9%83%A8%E6%9B%B2.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "正常人",
 "author": "",
 "date": "2026-12-12",
