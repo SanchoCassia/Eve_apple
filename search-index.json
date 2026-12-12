@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "云彩收集者手册",
+"author": "加文普雷特",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E4%BA%91%E5%BD%A9%E6%94%B6%E9%9B%86%E8%80%85%E6%89%8B%E5%86%8C.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "哥德尔，艾舍尔，巴赫，集异璧之大成",
 "author": "侯世达",
 "date": "2026-12-12",
