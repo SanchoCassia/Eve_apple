@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "咖啡厅，餐馆内景实录",
+"author": "",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E5%92%96%E5%95%A1%E5%8E%85%EF%BC%8C%E9%A4%90%E9%A6%86%E5%86%85%E6%99%AF%E5%AE%9E%E5%BD%95.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "茶花女",
 "author": "小仲马 李玉民 译",
 "date": "2026-12-09",
