@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "从一到无穷大",
+"author": "乔治伽莫夫",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E4%BB%8E%E4%B8%80%E5%88%B0%E6%97%A0%E7%A9%B7%E5%A4%A7.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "云彩收集者手册",
 "author": "加文普雷特",
 "date": "2026-12-12",
