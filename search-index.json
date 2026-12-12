@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "无知的教师",
+"author": "雅克朗西",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E6%97%A0%E7%9F%A5%E7%9A%84%E6%95%99%E5%B8%88.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "自私的基因",
 "author": "理查德道金斯",
 "date": "2026-12-12",
