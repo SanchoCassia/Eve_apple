@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "正常人",
+"author": "",
+"date": "2026-12-12",
+"status": "want",
+"desc": "",
+"url": "books/%E6%AD%A3%E5%B8%B8%E4%BA%BA.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "纸牌屋",
 "author": "",
 "date": "2026-12-12",
