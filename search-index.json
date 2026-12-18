@@ -2,6 +2,16 @@
 {
 "cat": "书",
 "catKey": "books",
+"title": "复活",
+"author": "列夫托尔斯泰 力冈 译",
+"date": "2026-12-18",
+"status": "read",
+"desc": "",
+"url": "books/%E5%A4%8D%E6%B4%BB.html"
+},
+{
+"cat": "书",
+"catKey": "books",
 "title": "无知的教师",
 "author": "雅克朗西",
 "date": "2026-12-12",
